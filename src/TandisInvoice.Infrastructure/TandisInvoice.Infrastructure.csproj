@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\TandisInvoice.Core\TandisInvoice.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Data.Sqlite" Version="10.0.13" />
+  </ItemGroup>
+
+  <ItemGroup><EmbeddedResource Include="Backup\SqlSandboxDigest.sql" /><EmbeddedResource Include="Backup\SqlRecoveryDigestV2.sql" /><EmbeddedResource Include="..\TandisInvoice.SqlServer\Migrations\025_RecoveryReconciliation.sql" LogicalName="Recovery025.sql" /><EmbeddedResource Include="..\TandisInvoice.SqlServer\Migrations\026_RepairRecoveryModuleUnicode.sql" LogicalName="Recovery026.sql" /><EmbeddedResource Include="Backup\Recovery027Compatible.sql" LogicalName="Recovery027.sql" /><EmbeddedResource Include="Backup\Recovery028.sql" LogicalName="Recovery028.sql" /></ItemGroup>
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+</Project>

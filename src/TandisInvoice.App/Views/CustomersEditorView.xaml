@@ -1,0 +1,82 @@
+<UserControl x:Class="TandisInvoice.App.Views.CustomersEditorView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="clr-namespace:TandisInvoice.App.Controls"
+    FlowDirection="RightToLeft" Language="fa-IR" FontFamily="{x:Static controls:AppTypography.Family}" FontSize="{x:Static controls:AppTypography.BodySize}">
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="/TandisInvoice.App;component/Styles.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </UserControl.Resources>
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="20">
+        <StackPanel>
+            <Border Background="White" BorderBrush="#DCE2E8" BorderThickness="1" CornerRadius="5" Padding="20" Margin="0,12,0,0">
+                <WrapPanel IsEnabled="{Binding EditorEnabled}">
+                    <StackPanel Style="{StaticResource Field}">
+                        <Label Content="نام خریدار / شرکت *" Target="{Binding ElementName=NameInput}" />
+                        <TextBox x:Name="NameInput" AutomationProperties.Name="نام خریدار / شرکت *"
+                                 Text="{Binding Editor.Name, UpdateSourceTrigger=PropertyChanged}"
+                                  />
+                    </StackPanel>
+                    <StackPanel Style="{StaticResource Field}">
+                        <Label Content="نوع شخص (اختیاری)" Target="{Binding ElementName=PersonTypeInput}" />
+                        <ComboBox x:Name="PersonTypeInput" AutomationProperties.Name="نوع شخص" ItemsSource="{Binding PersonTypes}"
+                                  DisplayMemberPath="Value" SelectedValuePath="Key" SelectedValue="{Binding Editor.PersonType}" />
+                    </StackPanel>
+                    <StackPanel Style="{StaticResource Field}">
+                        <Label Target="{Binding ElementName=NationalIdentifierInput}"><Label.Style><Style TargetType="Label"><Setter Property="Content" Value="شناسه / کد ملی (اختیاری)"/><Style.Triggers><DataTrigger Binding="{Binding SelectedValue,ElementName=PersonTypeInput}" Value="Legal"><Setter Property="Content" Value="شناسهٔ ملی شخص حقوقی — ۱۱ رقم"/></DataTrigger><DataTrigger Binding="{Binding SelectedValue,ElementName=PersonTypeInput}" Value="Natural"><Setter Property="Content" Value="کد ملی شخص حقیقی — ۱۰ رقم"/></DataTrigger></Style.Triggers></Style></Label.Style></Label>
+                        <controls:DigitTextBox x:Name="NationalIdentifierInput" FieldLabel="شناسه / کد ملی" AutomationProperties.Name="شناسهٔ ملی"
+                                 Text="{Binding Editor.NationalIdentifier, UpdateSourceTrigger=PropertyChanged}" FlowDirection="LeftToRight" TextAlignment="Right"
+><controls:DigitTextBox.Style><Style TargetType="controls:DigitTextBox" BasedOn="{StaticResource {x:Type TextBox}}"><Setter Property="DigitLimit" Value="11"/><Style.Triggers><DataTrigger Binding="{Binding SelectedValue,ElementName=PersonTypeInput}" Value="Natural"><Setter Property="DigitLimit" Value="10"/></DataTrigger></Style.Triggers></Style></controls:DigitTextBox.Style></controls:DigitTextBox>
+                    </StackPanel>
+                    <StackPanel Style="{StaticResource Field}">
+                        <Label Content="کد پستی" Target="{Binding ElementName=PostalCodeInput}" />
+                        <controls:DigitTextBox x:Name="PostalCodeInput" AutomationProperties.Name="کد پستی" DigitLimit="10" FieldLabel="کد پستی"
+                                 Text="{Binding Editor.PostalCode, UpdateSourceTrigger=PropertyChanged}" FlowDirection="LeftToRight" TextAlignment="Right"
+                                  />
+                    </StackPanel>
+                    <StackPanel Style="{StaticResource Field}">
+                        <Label Content="استان" Target="{Binding ElementName=ProvinceInput}" />
+                        <TextBox x:Name="ProvinceInput" AutomationProperties.Name="استان"
+                                 Text="{Binding Editor.Province, UpdateSourceTrigger=PropertyChanged}"
+                                  />
+                    </StackPanel>
+                    <StackPanel Style="{StaticResource Field}">
+                        <Label Content="شهر" Target="{Binding ElementName=CityInput}" />
+                        <TextBox x:Name="CityInput" AutomationProperties.Name="شهر"
+                                 Text="{Binding Editor.City, UpdateSourceTrigger=PropertyChanged}"
+                                  />
+                    </StackPanel>
+                    <StackPanel Style="{StaticResource Field}">
+                        <Label Content="تلفن" Target="{Binding ElementName=PhoneInput}" />
+                        <controls:DigitTextBox x:Name="PhoneInput" AutomationProperties.Name="تلفن" DigitLimit="11" FieldLabel="شمارهٔ تلفن"
+                                 Text="{Binding Editor.Phone, UpdateSourceTrigger=PropertyChanged}" FlowDirection="LeftToRight" TextAlignment="Right"
+                                  />
+                    </StackPanel>
+                    <StackPanel Style="{StaticResource WideField}">
+                        <Label Content="نشانی" Target="{Binding ElementName=AddressInput}" />
+                        <TextBox x:Name="AddressInput" AutomationProperties.Name="نشانی"
+                                 Text="{Binding Editor.Address, UpdateSourceTrigger=PropertyChanged}"
+                                 AcceptsReturn="True" TextWrapping="Wrap" MinHeight="72" MaxHeight="130" VerticalScrollBarVisibility="Auto" />
+                    </StackPanel>
+                    <StackPanel Style="{StaticResource WideField}">
+                        <Label Content="یادداشت" Target="{Binding ElementName=NotesInput}" />
+                        <TextBox x:Name="NotesInput" AutomationProperties.Name="یادداشت"
+                                 Text="{Binding Editor.Notes, UpdateSourceTrigger=PropertyChanged}"
+                                 AcceptsReturn="True" TextWrapping="Wrap" MinHeight="72" MaxHeight="130" VerticalScrollBarVisibility="Auto" />
+                    </StackPanel>
+
+                </WrapPanel>
+            </Border>
+            <StackPanel x:Name="FormFeedbackPanel" controls:FormFeedback.RevealOnResult="True" Margin="0,12,0,10">
+                <TextBlock x:Name="FormFeedback" Text="{Binding Message}" Style="{StaticResource StatusMessage}" />
+                <WrapPanel>
+                    <Button x:Name="SaveButton" Content="ذخیره" Command="{Binding SaveCommand}" Style="{StaticResource PrimaryButton}" />
+                    <Button Content="انصراف" IsCancel="True" Command="{Binding CancelCommand}" />
+                </WrapPanel>
+            </StackPanel>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

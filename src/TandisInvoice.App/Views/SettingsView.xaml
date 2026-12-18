@@ -1,0 +1,144 @@
+<UserControl x:Class="TandisInvoice.App.Views.SettingsView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="clr-namespace:TandisInvoice.App.Controls"
+    FlowDirection="RightToLeft" Language="fa-IR" FontFamily="{x:Static controls:AppTypography.Family}" FontSize="{x:Static controls:AppTypography.BodySize}">
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="/TandisInvoice.App;component/Styles.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </UserControl.Resources>
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="0,0,12,0">
+        <StackPanel>
+            <Grid x:Name="SettingsHeader" Margin="0,0,0,10">
+                <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="12"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                <TextBlock x:Name="SettingsHeading" Text="اطلاعات شرکت" FontSize="18" FontWeight="Bold" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                <Button x:Name="ReloadSettingsButton" Grid.Column="2" Content="بارگذاری دوباره" Command="{Binding ReloadCommand}" Margin="0" />
+            </Grid>
+            <Border Background="White" BorderBrush="#DCE2E8" BorderThickness="1" CornerRadius="5" Padding="16" Margin="0">
+                <WrapPanel IsEnabled="{Binding CanEdit}">
+                    <StackPanel Style="{StaticResource Field}">
+                        <Label Content="نام شرکت *" Target="{Binding ElementName=CompanyNameInput}" />
+                        <TextBox x:Name="CompanyNameInput" AutomationProperties.Name="نام شرکت *"
+                                 Text="{Binding Editor.CompanyName, UpdateSourceTrigger=PropertyChanged}"
+                                  />
+                    </StackPanel>
+                    <StackPanel Style="{StaticResource Field}">
+                        <Label Content="شمارهٔ اقتصادی" Target="{Binding ElementName=EconomicNumberInput}" />
+                        <controls:DigitTextBox DigitLimit="11" FieldLabel="شمارهٔ اقتصادی" x:Name="EconomicNumberInput" AutomationProperties.Name="شمارهٔ اقتصادی"
+                                 Text="{Binding Editor.EconomicNumber, UpdateSourceTrigger=PropertyChanged}" FlowDirection="LeftToRight" TextAlignment="Right"
+                                  />
+                    </StackPanel>
+                    <StackPanel Style="{StaticResource Field}">
+                        <Label Content="شناسهٔ ملی" Target="{Binding ElementName=NationalIdentifierInput}" />
+                        <TextBox x:Name="NationalIdentifierInput" AutomationProperties.Name="شناسهٔ ملی"
+                                 Text="{Binding Editor.NationalIdentifier, UpdateSourceTrigger=PropertyChanged}" FlowDirection="LeftToRight" TextAlignment="Right"
+                                  />
+                    </StackPanel>
+                    <StackPanel Style="{StaticResource Field}">
+                        <Label Content="کد پستی" Target="{Binding ElementName=PostalCodeInput}" />
+                        <controls:DigitTextBox x:Name="PostalCodeInput" AutomationProperties.Name="کد پستی" DigitLimit="10" FieldLabel="کد پستی"
+                                 Text="{Binding Editor.PostalCode, UpdateSourceTrigger=PropertyChanged}" FlowDirection="LeftToRight" TextAlignment="Right"
+                                  />
+                    </StackPanel>
+                    <StackPanel Style="{StaticResource Field}">
+                        <Label Content="استان" Target="{Binding ElementName=ProvinceInput}" />
+                        <TextBox x:Name="ProvinceInput" AutomationProperties.Name="استان"
+                                 Text="{Binding Editor.Province, UpdateSourceTrigger=PropertyChanged}"
+                                  />
+                    </StackPanel>
+                    <StackPanel Style="{StaticResource Field}">
+                        <Label Content="شهر" Target="{Binding ElementName=CityInput}" />
+                        <TextBox x:Name="CityInput" AutomationProperties.Name="شهر"
+                                 Text="{Binding Editor.City, UpdateSourceTrigger=PropertyChanged}"
+                                  />
+                    </StackPanel>
+                    <StackPanel Style="{StaticResource Field}">
+                        <Label Content="تلفن" Target="{Binding ElementName=PhoneInput}" />
+                        <controls:DigitTextBox x:Name="PhoneInput" AutomationProperties.Name="تلفن" DigitLimit="11" FieldLabel="شمارهٔ تلفن"
+                                 Text="{Binding Editor.Phone, UpdateSourceTrigger=PropertyChanged}" FlowDirection="LeftToRight" TextAlignment="Right"
+                                  />
+                    </StackPanel>
+                    <StackPanel Style="{StaticResource Field}" Visibility="{Binding ShowLegacyBankFields,Converter={StaticResource BooleanVisibility}}">
+                        <Label Content="نام بانک" Target="{Binding ElementName=BankNameInput}" />
+                        <TextBox x:Name="BankNameInput" AutomationProperties.Name="نام بانک"
+                                 Text="{Binding Editor.BankName, UpdateSourceTrigger=PropertyChanged}"
+                                  />
+                    </StackPanel>
+                    <StackPanel Style="{StaticResource WideField}">
+                        <Label Content="نشانی" Target="{Binding ElementName=AddressInput}" />
+                        <TextBox x:Name="AddressInput" AutomationProperties.Name="نشانی"
+                                 Text="{Binding Editor.Address, UpdateSourceTrigger=PropertyChanged}"
+                                 AcceptsReturn="True" TextWrapping="Wrap" MinHeight="64" MaxHeight="130" VerticalScrollBarVisibility="Auto" />
+                    </StackPanel>
+
+                    <StackPanel Style="{StaticResource WideField}" Visibility="{Binding ShowLegacyBankFields,Converter={StaticResource BooleanVisibility}}">
+                        <Label Content="شمارهٔ شبا — فقط ۲۴ رقم پس از IR" Target="{Binding ElementName=IBANInput}" />
+                        <Grid FlowDirection="LeftToRight">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                            <Border Background="#E8EFF5" BorderBrush="#BBC7D2" BorderThickness="1,1,0,1" Padding="12,5">
+                                <TextBlock x:Name="IBANPrefix" Text="IR" FontWeight="Bold" VerticalAlignment="Center" />
+                            </Border>
+                            <controls:DigitTextBox x:Name="IBANInput" Grid.Column="1" DigitLimit="24" FieldLabel="بخش عددی شمارهٔ شبا"
+                                                   AutomationProperties.Name="۲۴ رقم شمارهٔ شبا پس از IR" TextAlignment="Left"
+                                                   Text="{Binding IbanDigits, UpdateSourceTrigger=PropertyChanged}" />
+                        </Grid>
+                    </StackPanel>
+                    <StackPanel Style="{StaticResource Field}" Visibility="{Binding ShowLegacyBankFields,Converter={StaticResource BooleanVisibility}}">
+                        <Label Content="شمارهٔ کارت" Target="{Binding ElementName=CardNumberInput}" />
+                        <controls:DigitTextBox x:Name="CardNumberInput" AutomationProperties.Name="شمارهٔ کارت" DigitLimit="16" FieldLabel="شمارهٔ کارت"
+                                 Text="{Binding Editor.CardNumber, UpdateSourceTrigger=PropertyChanged}" FlowDirection="LeftToRight" TextAlignment="Right"
+                                  />
+                    </StackPanel>
+                    <StackPanel Style="{StaticResource Field}">
+                        <Label Content="مالیات پیش‌فرض (درصد، ۰ تا ۱۰۰)" Target="{Binding ElementName=TaxPercentageInput}" />
+                        <TextBox x:Name="TaxPercentageInput" AutomationProperties.Name="درصد مالیات بر ارزش افزوده پیش‌فرض (۰ تا ۱۰۰)"
+                                 Text="{Binding TaxPercentage, UpdateSourceTrigger=PropertyChanged}" FlowDirection="LeftToRight" TextAlignment="Right"
+                                  />
+                    </StackPanel>
+
+                </WrapPanel>
+            </Border>
+            <GroupBox x:Name="BankAccountsSection" Header="حساب‌های بانکی" Visibility="{Binding HasBankAccountsFeature,Converter={StaticResource BooleanVisibility}}" Margin="0,12,0,0" Padding="12">
+                <StackPanel IsEnabled="{Binding CanEdit}">
+                    <ComboBox x:Name="BankAccountSelection" ItemsSource="{Binding BankAccounts}" SelectedItem="{Binding SelectedBank}" Style="{StaticResource BankAccountComboBox}" AutomationProperties.Name="حساب بانکی" />
+                    <WrapPanel Margin="0,10,0,0">
+                        <Button x:Name="NewBankButton" Content="افزودن حساب" Command="{Binding NewBankCommand}" Margin="0,0,10,0" />
+                        <Button x:Name="EditBankButton" Content="ویرایش حساب" Command="{Binding EditBankCommand}" Margin="0" />
+                    </WrapPanel>
+                </StackPanel>
+            </GroupBox>
+            <StackPanel x:Name="FormFeedbackPanel" controls:FormFeedback.RevealOnResult="True" Margin="0,12,0,10">
+                <TextBlock x:Name="FormFeedback" Text="{Binding Message}" Style="{StaticResource StatusMessage}" />
+                <WrapPanel>
+                    <Button x:Name="SaveButton" Content="ذخیره تنظیمات" Command="{Binding SaveCommand}" Style="{StaticResource PrimaryButton}" />
+                    <Button x:Name="CancelSettingsButton" Margin="10,0,0,8" Content="انصراف" Command="{Binding CancelCommand}" />
+                </WrapPanel>
+            </StackPanel>
+            <Expander x:Name="AdvancedSettings" Header="تنظیمات پیشرفته" IsExpanded="False" Margin="0,4,0,12">
+                <StackPanel>
+                    <StackPanel>
+                        <StackPanel.Style><Style TargetType="StackPanel" BasedOn="{StaticResource Field}"><Setter Property="IsEnabled" Value="{Binding CanEdit}"/></Style></StackPanel.Style>
+                        <Label Content="شماره فاکتور بعدی" Target="{Binding ElementName=NextInvoiceNumberInput}" />
+                        <controls:DigitTextBox x:Name="NextInvoiceNumberInput" DigitLimit="19" FieldLabel="شمارهٔ فاکتور بعدی"
+                            AutomationProperties.Name="شماره فاکتور بعدی" FlowDirection="LeftToRight" TextAlignment="Right"
+                            Text="{Binding NextInvoiceNumberText, UpdateSourceTrigger=PropertyChanged}" />
+                        <TextBlock Text="شمارهٔ شروع و ادامهٔ صدور؛ شماره‌های قبلی قابل استفاده نیستند." TextWrapping="Wrap" FontSize="12" Margin="0,6,0,0" />
+                    </StackPanel>
+            <Border Background="#FFF7DB" BorderBrush="#D8BB62" BorderThickness="1" CornerRadius="5" Padding="12" Margin="0,8,0,0" Visibility="{Binding HasExcelService, Converter={StaticResource BooleanVisibility}}">
+                <StackPanel IsEnabled="{Binding IsAvailable}">
+                    <TextBlock Text="اتصال Excel — فقط حالت آزمایشی (TEST)" FontSize="18" FontWeight="Bold" />
+                    <TextBlock Text="فقط یک کپی آزمایشی در TestOutput انتخاب کنید. اتصال به فایل اصلی شرکت و Reference در این مرحله مجاز نیست." TextWrapping="Wrap" LineHeight="26" Margin="0,10" />
+                    <Expander Header="مسیر فایل Excel آزمایشی" IsExpanded="False"><TextBox Text="{Binding ExcelWorkbookPath, Mode=OneWay}" IsReadOnly="True" FlowDirection="LeftToRight" TextAlignment="Left" Language="en-US" AutomationProperties.Name="مسیر فایل Excel آزمایشی" /></Expander>
+                    <TextBlock Text="{Binding ExcelConnectionStatus}" TextWrapping="Wrap" LineHeight="26" Margin="0,10" />
+                    <WrapPanel><Button x:Name="ConnectExcelButton" Content="انتخاب و اتصال فایل TEST" Click="ExcelFile_Click" Margin="0,0,10,8" /><Button x:Name="CheckExcelButton" Content="بررسی اتصال" Command="{Binding CheckExcelCommand}" /></WrapPanel>
+                </StackPanel>
+            </Border>
+                </StackPanel>
+            </Expander>
+
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

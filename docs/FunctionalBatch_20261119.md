@@ -1,0 +1,26 @@
+# Functional feedback batch — 2026-11-19
+
+## Implemented, offline verified
+
+- **White screens (`فاکتور کل` / `سامانه`)**: both render `ExcelManagement`. The invoice API returns a buyer snapshot object; the table treated it as a string/React child. Reproduced `Objects are not valid as a React child`; now validate the response contract and render `buyer.name`, retaining visible response errors. No empty-page fallback.
+- **Direct invoice confirmation/issuance**: `POST /api/sandbox/invoices/submit-preview` previews current Core-validated content without allocating an ID/number. `POST /api/sandbox/invoices/submit` internally saves and issues on one connection, serializable transaction and existing shared gate, using installed 005/006/016 procedures. No new migration/grant/direct DML. Stage/save, number reservation, issue, requests, audit/history all commit or roll back together. Full input/actor/key replay precedes staging; changed payload conflicts. React freezes the confirmed proposal, retains the exact key/body for manual retry and reopens the result. No automatic POST retry. Existing optional draft save/reopen remains supported; it is not a prerequisite for issuance. The normal form displays the official number, not a draft primary key; internal-ID recovery is collapsed under Advanced.
+- Existing SQL revision semantics are deliberately retained: new internal stage revision 0 → issued revision 2; an existing draft is saved (+1) then issued (+2). The transaction records the existing DraftSaved and InvoiceIssued audits and two durable request keys (derived internal stage key + outer issue key). These internal revisions/IDs are not official numbers or tax identifiers. Actual live SQL execution of the new combined path is **not yet verified**.
+- Buyer/product selection: single live searchable combobox with keyboard selection; SQL customer search keeps existing Core behavior. Product units use the existing SQL unit catalogue, retaining an existing legacy row's stored unit without permitting arbitrary new unit text.
+- New invoice buyer forms/details omit economic number and County; snapshot composition retains both hidden fields and all saved identifiers. Existing issued/read-only behavior is preserved.
+- Bank input normalizes whitespace and Persian/Arabic digits before existing Core validation: provided card exactly 16 digits; provided IBAN exactly 24 after IR. Leading zeros retained. Existing optional-empty semantics unchanged.
+- Invoice quantity/money inputs group on blur, retain raw precision while editing and reject malformed grouping through Core. No JavaScript financial calculation. Identifiers, official numbers, phone/national IDs, cards and IBAN are not grouped. Invoice/Excel status selection applies immediately.
+
+## Focused evidence
+
+- 12 distinct `InvoiceSubmissionTests` cases PASS. One initial test assertion compared detached array references; corrected only that assertion to lossless JSON equality and reran that one case successfully. Includes rollback, reservations, concurrency, stale/double issue, exact replay, snapshot preservation and bank boundaries.
+- 3 new UI cases PASS: actual buyer-object rendering regression, autocomplete, and exact numeric formatting (including Persian/Arabic digits and micro-quantities). Existing passed suites were not rerun.
+- API Debug `--no-restore` build: zero warnings/errors, isolated output `TestOutput/FunctionalBatch/api`.
+- Frontend TypeScript/Vite build PASS (exit 0), existing dependencies, isolated output `TestOutput/FunctionalBatch/frontend`. The out-of-project output warning intentionally preserves existing artifacts (no empty/delete). Final `git diff --check` PASS. No package/lock/Core/SQL changes, database connection/write, migration, browser automation or commit in this batch.
+
+## Deployment checkpoint / next grouped manual check
+
+The existing owned development host was preserved; it still serves the previous API/frontend. Do not copy new assets over the running session: old API lacks the combined-submit endpoint. Pause browser editing/saves first, then deploy both staged outputs together and perform one controlled restart using the existing standard-account runner, same loopback/sandbox gates, bounded lifetime and owned-process cleanup. Preserve old assets, logs/session evidence and every database row. No migration or setup repetition.
+
+After the restart, reload the browser and check both former white-screen pages; immediate status filters; live buyer/product selection and valid unit options; hidden fields; bank digit validation/whitespace; grouped amounts/quantity with unchanged precision. For a new clearly labelled DEMO invoice, inspect the official number/total confirmation, then explicitly issue once and reopen. Confirm no separate Save Draft requirement, disabled repeated submission while pending, clear stale/reserved-number conflict, exact-key manual retry after an uncertain response, and unchanged historical invoices. This combined path is offline-tested, not yet HTTP/browser-tested. Do not use protected invoices as automated write fixtures or consume numbers without a user's explicit UI action.
+
+Deferred visual/PDF gaps remain in `RemainingWpfParity.md`; migration 004 and backup-dependent operations remain disabled. Full WPF parity is not claimed.

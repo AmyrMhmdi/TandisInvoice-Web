@@ -1,0 +1,88 @@
+<UserControl x:Class="TandisInvoice.App.Views.BackupView"
+ xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ xmlns:controls="clr-namespace:TandisInvoice.App.Controls"
+ FlowDirection="RightToLeft" Language="fa-IR" FontFamily="{x:Static controls:AppTypography.Family}" FontSize="{x:Static controls:AppTypography.BodySize}">
+ <UserControl.Resources>
+  <ResourceDictionary><ResourceDictionary.MergedDictionaries><ResourceDictionary Source="/TandisInvoice.App;component/Styles.xaml"/></ResourceDictionary.MergedDictionaries></ResourceDictionary>
+ </UserControl.Resources>
+ <DockPanel>
+  <StackPanel DockPanel.Dock="Top" Margin="0,0,12,8">
+   <StackPanel x:Name="BackupProgress" Visibility="{Binding IsBusy,Converter={StaticResource BooleanVisibility}}">
+    <TextBlock Text="{Binding BusyMessage}" TextWrapping="Wrap" Margin="0,0,0,6"/>
+    <ProgressBar IsIndeterminate="True" Height="4" AutomationProperties.Name="پیشرفت عملیات پشتیبان"/>
+   </StackPanel>
+   <TextBlock x:Name="BackupFeedback" Text="{Binding Message}">
+    <TextBlock.Style>
+     <Style TargetType="TextBlock" BasedOn="{StaticResource StatusMessage}">
+      <Setter Property="Visibility" Value="Visible"/>
+      <Setter Property="Margin" Value="0,6,0,0"/>
+      <Style.Triggers>
+       <DataTrigger Binding="{Binding Message}" Value=""><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
+       <DataTrigger Binding="{Binding IsBusy}" Value="True"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
+      </Style.Triggers>
+     </Style>
+    </TextBlock.Style>
+   </TextBlock>
+  </StackPanel>
+  <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="0,0,12,0">
+   <StackPanel IsEnabled="{Binding IsAvailable}">
+    <Border x:Name="BackupSection" Background="White" BorderBrush="#DCE2E8" BorderThickness="1" Padding="16" CornerRadius="5">
+     <StackPanel>
+      <TextBlock Text="نسخه پشتیبان" FontSize="18" FontWeight="Bold"/>
+      <TextBlock Text="پیش از تهیه پشتیبان، Excel را ببندید." TextWrapping="Wrap" Margin="0,6,0,12"/>
+      <Label Content="مقصد پشتیبان" Target="{Binding ElementName=BackupDestinationPath}"/>
+      <Grid>
+       <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+       <TextBox x:Name="BackupDestinationPath" Text="{Binding Destination,UpdateSourceTrigger=PropertyChanged}" FlowDirection="LeftToRight" TextAlignment="Left" Language="en-US" AutomationProperties.Name="مقصد پشتیبان"/>
+       <Button x:Name="ChooseBackupDestinationButton" Grid.Column="1" Content="انتخاب پوشه…" Click="Destination_Click" Margin="10,0,0,0"/>
+      </Grid>
+      <TextBlock Text="پس از تغییر مقصد یا تنظیمات، ابتدا آن‌ها را ذخیره کنید." TextWrapping="Wrap" Margin="0,8,0,0" Visibility="{Binding HasUnsavedChanges,Converter={StaticResource BooleanVisibility}}"/>
+      <WrapPanel Margin="0,12,0,0">
+       <Button x:Name="CreateBackupButton" Content="ایجاد نسخه پشتیبان" Command="{Binding BackupCommand}" Style="{StaticResource PrimaryButton}" Margin="0,0,10,8"/>
+       <Button x:Name="SaveBackupSettingsButton" Content="ذخیره تنظیمات" Command="{Binding SaveCommand}"/>
+      </WrapPanel>
+      <TextBlock x:Name="LastBackupResult" Text="{Binding LastBackup}" TextWrapping="Wrap" LineHeight="26" Margin="0,4,0,0"/>
+      <Expander x:Name="AdvancedBackupSettings" Header="تنظیمات پیشرفته" IsExpanded="False" Margin="0,12,0,0">
+       <StackPanel Margin="0,8,0,0">
+        <CheckBox x:Name="AutomaticBackupInput" Content="پشتیبان خودکار هنگام باز بودن برنامه" IsChecked="{Binding Automatic}" Margin="0,0,0,12"/>
+        <WrapPanel>
+         <StackPanel Style="{StaticResource Field}">
+          <Label Content="تعداد نسخه‌های معتبر (۲ تا ۳۶۵)" Target="{Binding ElementName=KeepLastInput}"/>
+          <controls:DigitTextBox x:Name="KeepLastInput" Text="{Binding KeepLastText,UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="تعداد نسخه‌های معتبر قابل نگهداری"/>
+         </StackPanel>
+         <StackPanel Style="{StaticResource Field}">
+          <Label Content="فاصله پشتیبان خودکار (ساعت)" Target="{Binding ElementName=IntervalHoursInput}"/>
+          <controls:DigitTextBox x:Name="IntervalHoursInput" Text="{Binding IntervalHoursText,UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="فاصله پشتیبان خودکار به ساعت"/>
+         </StackPanel>
+        </WrapPanel>
+        <TextBlock Text="پشتیبان خودکار در شروع برنامه و هر ۳۰ دقیقه بررسی می‌شود. برای زمان بسته بودن برنامه، زمان‌بندی جداگانه توسط پشتیبانی لازم است." TextWrapping="Wrap" LineHeight="26"/>
+        <TextBlock Text="پشتیبان شامل پایگاه داده، Excel آزمایشی متصل و فایل‌های بازیابی همگام‌سازی است. مقصد می‌تواند پوشه‌ای جداگانه یا اشتراک شبکه باشد؛ پایگاه دادهٔ زنده همیشه محلی می‌ماند." TextWrapping="Wrap" LineHeight="26" Margin="0,8,0,0"/>
+       </StackPanel>
+      </Expander>
+     </StackPanel>
+    </Border>
+    <Border x:Name="RestoreSection" Background="#FFF7DB" BorderBrush="#D8BB62" BorderThickness="1" Padding="16" CornerRadius="5" Margin="0,12,0,0">
+     <StackPanel>
+      <TextBlock Text="بازیابی نسخه پشتیبان" FontSize="18" FontWeight="Bold"/>
+      <TextBlock Text="بازیابی فقط در محیط جداگانه و برای مشاهده انجام می‌شود؛ داده‌های فعلی جایگزین نمی‌شوند." TextWrapping="Wrap" LineHeight="26" Margin="0,6,0,12"/>
+      <Label Content="نسخه پشتیبان برای بازیابی" Target="{Binding ElementName=SelectedBackupPath}"/>
+      <TextBox x:Name="SelectedBackupPath" Text="{Binding SelectedBackup,Mode=OneWay}" IsReadOnly="True" FlowDirection="LeftToRight" TextAlignment="Left" Language="en-US" AutomationProperties.Name="مسیر پشتیبان انتخاب‌شده"/>
+      <WrapPanel Margin="0,10,0,0">
+       <Button x:Name="ChooseBackupSourceButton" Content="انتخاب پشتیبان…" Click="Source_Click" Margin="0,0,10,8"/>
+       <Button x:Name="RestoreBackupButton" Content="بازیابی در محیط جداگانه…" Command="{Binding RestoreCommand}" Foreground="#724500" FontWeight="Bold"/>
+      </WrapPanel>
+      <Button x:Name="OpenRestoreReviewButton" Content="مشاهده محیط بازیابی" Command="{Binding OpenReviewCommand}" HorizontalAlignment="Right"/>
+      <Expander x:Name="AdvancedRestoreDetails" Header="بررسی و جزئیات پیشرفته" IsExpanded="False" Margin="0,4,0,0">
+       <StackPanel Margin="0,8,0,0">
+        <TextBlock x:Name="RestoreResult" Text="{Binding RestoreReport}" TextWrapping="Wrap" LineHeight="26" Margin="0,0,0,10"/>
+        <Button x:Name="VerifyBackupButton" Content="اعتبارسنجی پشتیبان" Command="{Binding VerifyCommand}" HorizontalAlignment="Right"/>
+        <Label Content="مسیر محیط بازیابی" Target="{Binding ElementName=RestoredEnvironmentPath}"/>
+        <TextBox x:Name="RestoredEnvironmentPath" Text="{Binding RestoredRoot,Mode=OneWay}" IsReadOnly="True" FlowDirection="LeftToRight" TextAlignment="Left" Language="en-US" AutomationProperties.Name="مسیر محیط بازیابی فقط برای مشاهده"/>
+       </StackPanel>
+      </Expander>
+     </StackPanel>
+    </Border>
+   </StackPanel>
+  </ScrollViewer>
+ </DockPanel>
+</UserControl>

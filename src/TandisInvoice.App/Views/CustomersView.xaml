@@ -1,0 +1,48 @@
+<UserControl x:Class="TandisInvoice.App.Views.CustomersView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="clr-namespace:TandisInvoice.App.Controls"
+    FlowDirection="RightToLeft" Language="fa-IR" FontFamily="{x:Static controls:AppTypography.Family}" FontSize="{x:Static controls:AppTypography.BodySize}">
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="/TandisInvoice.App;component/Styles.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </UserControl.Resources>
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="0,0,12,0">
+        <StackPanel>
+            <StackPanel IsEnabled="{Binding CanBrowse}" Margin="0,12,0,0">
+                <Label Content="جستجوی خریدار" Target="{Binding ElementName=SearchInput}" />
+                <WrapPanel>
+                    <TextBox x:Name="SearchInput" AutomationProperties.Name="جستجوی خریدار" Width="235" Margin="10,0,0,8"
+                             Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}">
+                        <TextBox.InputBindings><KeyBinding Key="Enter" Command="{Binding SearchCommand}" /></TextBox.InputBindings>
+                    </TextBox>
+                    <Button Content="جستجو" Command="{Binding SearchCommand}" Margin="10,0,0,8" />
+                    <Button Content="افزودن خریدار" Command="{Binding AddCommand}" Style="{StaticResource PrimaryButton}" Margin="10,0,0,8" />
+                </WrapPanel>
+            </StackPanel>
+            <Grid Height="360" Margin="0,0,0,12">
+                <DataGrid x:Name="RecordsGrid" ItemsSource="{Binding Items}" SelectedItem="{Binding Selected}"
+                          IsEnabled="{Binding CanBrowse}" AutomationProperties.Name="فهرست خریدار" MouseDoubleClick="Buyer_DoubleClick">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="نام خریدار" Binding="{Binding Name}" Width="2*" />
+                        <DataGridTextColumn Header="نوع شخص" Binding="{Binding PersonTypeLabel}" Width="*" />
+                        <DataGridTextColumn Header="شناسه / کد ملی" Binding="{Binding NationalIdentifier}" Width="*" />
+                        <DataGridTextColumn Header="تلفن" Binding="{Binding Phone}" Width="*" />
+                    </DataGrid.Columns>
+                </DataGrid>
+                <Border Background="#F3F5F7" Padding="18" VerticalAlignment="Center" Margin="16,35,16,0"
+                        IsHitTestVisible="False" Visibility="{Binding IsEmpty, Converter={StaticResource BooleanVisibility}}">
+                    <TextBlock Text="خریدار برای نمایش وجود ندارد. برای ثبت مورد جدید، افزودن خریدار را بزنید یا عبارت جستجو را تغییر دهید."
+                               TextWrapping="Wrap" LineHeight="26" TextAlignment="Center" />
+                </Border>
+            </Grid>
+            <WrapPanel>
+                <Button Content="ویرایش" Command="{Binding EditCommand}" Margin="10,0,0,8" />
+            </WrapPanel>
+            <TextBlock Text="{Binding Message}" Style="{StaticResource StatusMessage}" />
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

@@ -1,0 +1,9 @@
+{
+  "ExpectedMachine": "",
+  "OperatorIdentity": "",
+  "SqlServiceIdentity": "NT Service\\MSSQL$TANDIS_TEST",
+  "SqlServiceSid": "",
+  "ProofRoot": "C:\\ProgramData\\TandisInvoice-SandboxProofs",
+  "ChannelRoot": "C:\\ProgramData\\TandisInvoice-BackupChannel",
+  "DataProtectionKeyDirectory": ""
+}

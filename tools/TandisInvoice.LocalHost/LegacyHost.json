@@ -1,0 +1,9 @@
+{
+  "OwnsHost": true,
+  "Host": {
+    "ProcessId": 2288,
+    "ImagePath": "D:\\TandisInvoice-Web\\src\\TandisInvoice.Api\\bin\\Debug\\net10.0\\TandisInvoice.Api.exe",
+    "StartFileTime": "134395374058448390"
+  },
+  "Evidence": "Imported once from the verified 2026-11-19 development-host session. No temporary helper dependency. Stale/reused PID never matches."
+}

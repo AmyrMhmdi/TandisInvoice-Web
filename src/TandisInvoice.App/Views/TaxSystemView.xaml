@@ -1,0 +1,56 @@
+<UserControl x:Class="TandisInvoice.App.Views.TaxSystemView"
+ xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ xmlns:controls="clr-namespace:TandisInvoice.App.Controls"
+ FlowDirection="RightToLeft" Language="fa-IR" FontFamily="{x:Static controls:AppTypography.Family}" FontSize="{x:Static controls:AppTypography.BodySize}">
+ <UserControl.Resources><ResourceDictionary><ResourceDictionary.MergedDictionaries>
+  <ResourceDictionary Source="/TandisInvoice.App;component/Styles.xaml"/>
+ </ResourceDictionary.MergedDictionaries></ResourceDictionary></UserControl.Resources>
+ <Grid>
+  <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+  <StackPanel>
+   <TextBlock Text="خروجی فایل برای سامانه؛ ارسال و تأیید ثبت به‌صورت جداگانه انجام می‌شود." TextWrapping="Wrap" Margin="0,0,0,8"/>
+   <WrapPanel IsEnabled="{Binding IsAvailable}">
+    <Label Content="جستجو" Target="{Binding ElementName=SearchInput}"/>
+    <TextBox x:Name="SearchInput" Text="{Binding Search,UpdateSourceTrigger=PropertyChanged}" Width="260" Margin="8,0,0,8" ToolTip="شماره، خریدار یا تاریخ شمسی"/>
+    <Button Content="تازه‌سازی" Command="{Binding ReloadCommand}" Margin="8,0,0,8"/>
+   </WrapPanel>
+  </StackPanel>
+  <DataGrid x:Name="InvoiceGrid" Grid.Row="1" ItemsSource="{Binding Invoices}" IsEnabled="{Binding IsAvailable}" AutomationProperties.Name="انتخاب فاکتورهای سامانه" MinHeight="120">
+   <DataGrid.Columns>
+    <DataGridTemplateColumn Header="انتخاب" Width="85">
+     <DataGridTemplateColumn.HeaderTemplate><DataTemplate><CheckBox Content="انتخاب" IsChecked="{Binding DataContext.AllVisibleSelected,RelativeSource={RelativeSource AncestorType=DataGrid},Mode=TwoWay}" ToolTip="انتخاب یا لغو انتخاب نتایج جستجو"/></DataTemplate></DataGridTemplateColumn.HeaderTemplate>
+     <DataGridTemplateColumn.CellTemplate><DataTemplate><CheckBox IsChecked="{Binding Selected,Mode=TwoWay,UpdateSourceTrigger=PropertyChanged}" HorizontalAlignment="Center" AutomationProperties.Name="انتخاب فاکتور"/></DataTemplate></DataGridTemplateColumn.CellTemplate>
+    </DataGridTemplateColumn>
+    <DataGridTextColumn Header="شماره صورتحساب" Binding="{Binding Number}" Width="140"/>
+    <DataGridTextColumn Header="خریدار" Binding="{Binding Buyer}" Width="*" MinWidth="160"/>
+    <DataGridTextColumn Header="تاریخ شمسی" Binding="{Binding Date}" Width="140"/>
+    <DataGridTextColumn Header="تعداد اقلام" Binding="{Binding ItemCount}" Width="100"/>
+   </DataGrid.Columns>
+  </DataGrid>
+  <StackPanel Grid.Row="2" Margin="0,10,0,4">
+   <WrapPanel IsEnabled="{Binding IsAvailable}">
+    <Label Content="شناسه پیش‌فرض کالا/خدمت" Target="{Binding ElementName=DefaultIdentifierInput}"/>
+    <controls:DigitTextBox x:Name="DefaultIdentifierInput" Text="{Binding DefaultIdentifier,UpdateSourceTrigger=PropertyChanged}" DigitLimit="13" FieldLabel="شناسه کالا/خدمت" Width="190" Margin="8,0,0,8" FlowDirection="LeftToRight"/>
+    <Button Content="ذخیره شناسه پیش‌فرض" Command="{Binding SaveDefaultCommand}" Margin="8,0,0,8"/>
+   </WrapPanel>
+   <Button Content="ذخیره شناسه کالاها" Command="{Binding SaveProductIdentifiersCommand}" IsEnabled="{Binding CanExport}" HorizontalAlignment="Right" Margin="0,0,0,6"/>
+   <TextBlock Text="{Binding CountLabel}" Margin="0,0,0,6"/>
+  </StackPanel>
+  <DataGrid x:Name="ItemGrid" Grid.Row="3" ItemsSource="{Binding Items}" IsEnabled="{Binding IsAvailable}" AutomationProperties.Name="شناسه اقلام خروجی" MinHeight="100">
+   <DataGrid.Columns>
+    <DataGridTextColumn Header="شماره صورتحساب" Binding="{Binding Number}" Width="140"/>
+    <DataGridTextColumn Header="ردیف" Binding="{Binding LineNumber}" Width="65"/>
+    <DataGridTextColumn Header="شرح کالا/خدمت" Binding="{Binding Description}" Width="*" MinWidth="160"/>
+    <DataGridTemplateColumn Header="شناسه کالا/خدمت — ۱۳ رقم" Width="240">
+     <DataGridTemplateColumn.CellTemplate><DataTemplate><controls:DigitTextBox Text="{Binding Identifier,Mode=TwoWay,UpdateSourceTrigger=PropertyChanged}" DigitLimit="13" FieldLabel="شناسه کالا/خدمت" FlowDirection="LeftToRight" AutomationProperties.Name="شناسه کالا/خدمت برای این خروجی"/></DataTemplate></DataGridTemplateColumn.CellTemplate>
+    </DataGridTemplateColumn>
+   </DataGrid.Columns>
+  </DataGrid>
+  <StackPanel Grid.Row="4" Margin="0,8,0,0">
+   <WrapPanel HorizontalAlignment="Right"><Button x:Name="GeneralExportButton" Width="190" Height="40" Content="جزئیات مودیان" Style="{StaticResource PrimaryButton}" HorizontalAlignment="Right" IsEnabled="{Binding CanExport}" Click="Export_Click" Margin="0,0,8,0"/><Button x:Name="DetailsExportButton" Width="190" Height="40" Content="اطلاعات کل مودیان" IsEnabled="{Binding CanExport}" Click="ExportDetails_Click"/></WrapPanel>
+   <StackPanel Visibility="{Binding IsBusy,Converter={StaticResource BooleanVisibility}}"><TextBlock Text="{Binding BusyMessage}"/><ProgressBar IsIndeterminate="True" Height="5" Margin="0,6"/></StackPanel>
+   <TextBlock Text="{Binding Message}" Style="{StaticResource StatusMessage}"/>
+  </StackPanel>
+ </Grid>
+</UserControl>

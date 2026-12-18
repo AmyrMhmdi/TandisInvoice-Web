@@ -1,0 +1,22 @@
+.vs/
+.vscode/
+.idea/
+.local/
+**/bin/
+**/obj/
+*_wpftmp.csproj
+TestResults/
+*.user
+*.suo
+*.db
+*.db-shm
+*.db-wal
+*.db-journal
+*.sqlite
+*.sqlite3
+*.log
+
+TestOutput/
+
+# Original company submission photographs are local read-only reference inputs.
+Reference/SamanehTemplate/

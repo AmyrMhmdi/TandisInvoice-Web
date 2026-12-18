@@ -1,0 +1,20 @@
+<dialogs:DialogWindow x:Class="TandisInvoice.App.Dialogs.BankAccountDialog"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:dialogs="clr-namespace:TandisInvoice.App.Dialogs"
+    xmlns:controls="clr-namespace:TandisInvoice.App.Controls"
+    Title="حساب بانکی" Width="650" Height="460" MinWidth="540" MinHeight="360">
+    <ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel FlowDirection="RightToLeft" Margin="20" IsEnabled="{Binding CanEdit}">
+        <Label Content="نام بانک *" Target="{Binding ElementName=AccountBankNameInput}"/>
+        <TextBox x:Name="AccountBankNameInput" Text="{Binding BankEditor.BankName,UpdateSourceTrigger=PropertyChanged}"/>
+        <Label Content="شمارهٔ شبا" Target="{Binding ElementName=AccountIbanInput}"/>
+        <DockPanel FlowDirection="LeftToRight"><TextBlock x:Name="AccountIbanPrefix" Text="IR" VerticalAlignment="Center" Margin="0,0,8,0"/>
+            <controls:DigitTextBox x:Name="AccountIbanInput" DigitLimit="24" FieldLabel="بخش عددی شبا" AutomationProperties.Name="۲۴ رقم شبا پس از IR" Text="{Binding BankIbanDigits,UpdateSourceTrigger=PropertyChanged}"/>
+        </DockPanel>
+        <Label Content="شمارهٔ کارت" Target="{Binding ElementName=AccountCardInput}"/>
+        <controls:DigitTextBox x:Name="AccountCardInput" DigitLimit="16" FieldLabel="شمارهٔ کارت" FlowDirection="LeftToRight" Text="{Binding BankEditor.CardNumber,UpdateSourceTrigger=PropertyChanged}"/>
+        <CheckBox Content="حساب پیش‌فرض صدور" IsChecked="{Binding BankEditor.IsDefault}" Margin="0,12"/>
+        <TextBlock Text="{Binding Message}" Style="{StaticResource StatusMessage}"/>
+        <WrapPanel HorizontalAlignment="Left"><Button x:Name="SaveBankButton" Content="ذخیره" Click="Save_Click" Style="{StaticResource PrimaryButton}"/><Button Content="انصراف" IsCancel="True"/></WrapPanel>
+    </StackPanel></ScrollViewer>
+</dialogs:DialogWindow>

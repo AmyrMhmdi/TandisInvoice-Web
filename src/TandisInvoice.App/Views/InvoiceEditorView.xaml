@@ -1,0 +1,160 @@
+<UserControl x:Class="TandisInvoice.App.Views.InvoiceEditorView"
+ xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ xmlns:controls="clr-namespace:TandisInvoice.App.Controls"
+ xmlns:views="clr-namespace:TandisInvoice.App.Views"
+ FlowDirection="RightToLeft" Language="fa-IR" FontFamily="{x:Static controls:AppTypography.Family}" FontSize="{x:Static controls:AppTypography.BodySize}">
+ <UserControl.Resources><ResourceDictionary><ResourceDictionary.MergedDictionaries>
+  <ResourceDictionary Source="/TandisInvoice.App;component/Styles.xaml"/>
+ </ResourceDictionary.MergedDictionaries>
+  <controls:InvoiceScreenTextConverter x:Key="InvoiceScreenText"/>
+  <Style x:Key="Section" TargetType="Border"><Setter Property="Background" Value="White"/><Setter Property="BorderBrush" Value="#DCE2E8"/><Setter Property="BorderThickness" Value="1"/><Setter Property="CornerRadius" Value="6"/><Setter Property="Padding" Value="20"/><Setter Property="Margin" Value="0,0,0,18"/></Style>
+  <Style x:Key="SectionTitle" TargetType="TextBlock"><Setter Property="FontSize" Value="18"/><Setter Property="FontWeight" Value="Bold"/><Setter Property="Margin" Value="0,0,0,16"/></Style>
+ </ResourceDictionary></UserControl.Resources>
+ <ScrollViewer x:Name="EditorScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="0,0,12,0">
+  <StackPanel>
+   <Grid Margin="0,0,0,8">
+    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+    <StackPanel Grid.Column="0"><TextBlock Text="{Binding StateLabel,Converter={StaticResource InvoiceScreenText},ConverterParameter=State}" FontWeight="Bold" TextWrapping="Wrap"/><TextBlock x:Name="InvoiceNumberLabel" FontSize="18" FontWeight="Bold" Text="{Binding NumberLabel}" Margin="0,8,0,0" TextWrapping="Wrap"/></StackPanel>
+    <Button Grid.Column="1" Content="بازگشت به فهرست" Command="{Binding BackCommand}" Margin="12,0,0,0" VerticalAlignment="Top"/>
+   </Grid>
+   <StackPanel Visibility="{Binding IsBusy, Converter={StaticResource BooleanVisibility}}" Margin="0,0,0,8"><TextBlock Text="{Binding BusyMessage}" TextWrapping="Wrap"/><ProgressBar IsIndeterminate="True" Height="5" Margin="0,6"/></StackPanel>
+   <StackPanel Margin="0,0,0,6" Visibility="{Binding HasExcelService, Converter={StaticResource BooleanVisibility}}">
+    <TextBlock Text="{Binding ExcelAttention}" Foreground="#925F00" TextWrapping="Wrap" Visibility="{Binding HasExcelAttention, Converter={StaticResource BooleanVisibility}}"/>
+    <Expander x:Name="LegacyExcelDetails" Header="Excel قدیمی — جزئیات" IsExpanded="False"><StackPanel Margin="8">
+     <TextBlock Text="{Binding ExcelStatusLabel}" TextWrapping="Wrap"/>
+     <TextBlock Text="{Binding ExcelWorkbookPath}" FlowDirection="LeftToRight" TextAlignment="Left" Language="en-US" TextWrapping="Wrap" Margin="0,8"/>
+     <TextBlock Text="{Binding ExcelSyncError}" Foreground="#AC2424" TextWrapping="Wrap"/>
+     <Button Content="ثبت در Excel / تلاش مجدد" Command="{Binding SyncExcelCommand}" HorizontalAlignment="Left" Margin="0,8,0,0"/>
+    </StackPanel></Expander>
+   </StackPanel>
+   <Border Style="{StaticResource Section}" Padding="8" Margin="0,0,0,6" Visibility="{Binding IsIssued, Converter={StaticResource BooleanVisibility}}">
+    <WrapPanel><Button x:Name="CancelInvoiceButton" Margin="12,0,0,6" Content="ابطال فاکتور" Command="{Binding CancelInvoiceCommand}" HorizontalAlignment="Left" ToolTip="ابطال با تأیید و علت الزامی؛ سابقه و شماره محفوظ می‌ماند."/><Button x:Name="ChangeTaxStatusButton" Margin="12,0,0,6" Content="تغییر وضعیت مؤدیان" IsEnabled="{Binding CanChangeTaxStatus}" Click="TaxStatus_Click"><Button.ContextMenu><ContextMenu DataContext="{Binding PlacementTarget.DataContext,RelativeSource={RelativeSource Self}}" FlowDirection="RightToLeft"><MenuItem Header="اعلام شده" Command="{Binding ReportTaxCommand}"/><MenuItem Header="اعلام نشده" Command="{Binding UnreportTaxCommand}"/></ContextMenu></Button.ContextMenu></Button><TextBlock Text="{Binding TaxStatusLabel}" Margin="8,4" VerticalAlignment="Center"/></WrapPanel>
+   </Border>
+   <Border Style="{StaticResource Section}" Padding="8" Margin="0,0,0,6" Background="#FFF0ED" Visibility="{Binding IsCancelled, Converter={StaticResource BooleanVisibility}}">
+    <StackPanel><TextBlock Text="فاکتور باطل‌شده — فقط مشاهده" FontWeight="Bold" Foreground="#782C25"/>
+     <TextBlock Text="وضعیت مؤدیان: باطل شده"/><TextBlock Text="{Binding CancellationSummary}" TextWrapping="Wrap" LineHeight="28" Margin="0,10"/>
+     <TextBlock Text="فقط پیش‌نویس جدید آماده می‌شود؛ فاکتور اصلی قابل ویرایش نیست. پیش از ساخت، فهرست جایگزین‌های موجود را بررسی کنید. اصلاح یا اعلام در سامانه مودیان انجام نمی‌شود و Excel قبلی بازنویسی نمی‌شود." TextWrapping="Wrap" Margin="0,4,0,10"/>
+     <Button x:Name="PrepareReplacementButton" Content="آماده‌سازی پیش‌نویس جایگزین" Command="{Binding CreateReplacementCommand}" HorizontalAlignment="Left" ToolTip="فقط ساخت پیش‌نویس مرتبط؛ صدور و تخصیص شمارهٔ جدید مرحله‌ای جداگانه است."/>
+    </StackPanel>
+   </Border>
+   <Border Style="{StaticResource Section}" Padding="8" Margin="0,0,0,6" Visibility="{Binding HasParent, Converter={StaticResource BooleanVisibility}}">
+    <StackPanel><TextBlock Text="جایگزین برای:" FontWeight="Bold"/><Button Content="{Binding ReplacesInvoice.DisplayLabel}" Command="{Binding OpenRelatedCommand}" CommandParameter="{Binding ReplacesInvoice.Id}" HorizontalAlignment="Left"/></StackPanel>
+   </Border>
+   <Border Style="{StaticResource Section}" Padding="8" Margin="0,0,0,6" Visibility="{Binding HasReplacements, Converter={StaticResource BooleanVisibility}}">
+    <StackPanel><TextBlock Text="فاکتورهای جایگزین:" FontWeight="Bold"/>
+     <ItemsControl ItemsSource="{Binding Replacements}"><ItemsControl.ItemTemplate><DataTemplate>
+      <Button Content="{Binding DisplayLabel}" Command="{Binding DataContext.OpenRelatedCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding Id}" HorizontalAlignment="Left"/>
+     </DataTemplate></ItemsControl.ItemTemplate></ItemsControl>
+    </StackPanel>
+   </Border>
+   <Border Background="#FFF7DB" Padding="10" Margin="0,4,0,8"><StackPanel>
+    <TextBlock Text="{Binding CorrectionMessage}" TextWrapping="Wrap"/>
+    <Button Content="اصلاح با حفظ شماره" Command="{Binding BeginCorrectionCommand}" HorizontalAlignment="Left"/>
+    <StackPanel Visibility="{Binding IsCorrecting,Converter={StaticResource BooleanVisibility}}">
+     <TextBlock Text="شماره، فروشنده، حساب بانکی و نرخ مالیات ثابت‌اند. ثبت اصلاح به علت، پشتیبان تأییدشده و تأیید شما نیاز دارد." TextWrapping="Wrap"/>
+     <Label Content="علت اصلاح *"/><TextBox x:Name="CorrectionReasonInput" IsEnabled="{Binding IsAvailable}" Text="{Binding CorrectionReason,UpdateSourceTrigger=PropertyChanged}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="65"/>
+     <WrapPanel><Button Content="ثبت نسخهٔ اصلاحی با همان شماره" Command="{Binding CommitCorrectionCommand}"/><Button Content="کنار گذاشتن اصلاح" Command="{Binding DiscardCorrectionCommand}"/></WrapPanel>
+    </StackPanel>
+   </StackPanel><Border.Style><Style TargetType="Border"><Setter Property="Visibility" Value="Visible"/><Style.Triggers><DataTrigger Binding="{Binding CorrectionMessage}" Value=""><Setter Property="Visibility" Value="Collapsed"/></DataTrigger></Style.Triggers></Style></Border.Style></Border>
+   <Expander Header="تاریخچهٔ اصلاح — نسخه‌های فقط خواندنی" IsExpanded="False" Visibility="{Binding HasCorrectionHistory,Converter={StaticResource BooleanVisibility}}" Margin="0,4,0,8"><StackPanel>
+    <ItemsControl ItemsSource="{Binding CorrectionHistory}"><ItemsControl.ItemTemplate><DataTemplate><StackPanel Margin="0,4"><TextBlock Text="{Binding Label}" TextWrapping="Wrap"/><WrapPanel>
+     <Button Content="نسخهٔ پیشین" Command="{Binding DataContext.ViewRevisionCommand,RelativeSource={RelativeSource AncestorType=views:InvoiceEditorView}}" CommandParameter="{Binding Before}"/>
+     <Button Content="نسخهٔ اصلاح‌شده" Command="{Binding DataContext.ViewRevisionCommand,RelativeSource={RelativeSource AncestorType=views:InvoiceEditorView}}" CommandParameter="{Binding After}"/>
+    </WrapPanel></StackPanel></DataTemplate></ItemsControl.ItemTemplate></ItemsControl>
+    <views:InvoiceDetailView DataContext="{Binding HistoryPresentation}"><views:InvoiceDetailView.Style><Style TargetType="views:InvoiceDetailView"><Style.Triggers><DataTrigger Binding="{Binding}" Value="{x:Null}"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger></Style.Triggers></Style></views:InvoiceDetailView.Style></views:InvoiceDetailView>
+   </StackPanel></Expander>
+   <views:InvoiceDetailView x:Name="FinalizedViewer" DataContext="{Binding DetailPresentation}" Visibility="{Binding DataContext.IsReadOnly,RelativeSource={RelativeSource AncestorType=views:InvoiceEditorView},Converter={StaticResource BooleanVisibility}}"/>
+   <StackPanel x:Name="DraftEditor" Visibility="{Binding IsDraftEditorVisible,Converter={StaticResource BooleanVisibility}}">
+   <Button Content="پیش‌نمایش چاپ پیش‌نویس…" Click="DraftPrint_Click" HorizontalAlignment="Left" IsEnabled="{Binding CanSaveDraft}" Margin="0,0,0,8"/>
+   <Border x:Name="ProposedNumberPanel" Style="{StaticResource Section}" Padding="8" Margin="0,0,0,12">
+    <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="8"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+     <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+     <Label x:Name="ProposedNumberCaption" Content="{Binding NumberInputCaption}" Target="{Binding ElementName=ProposedNumberInput}" FontWeight="Bold" VerticalAlignment="Center" Margin="20,0,0,0"/>
+     <controls:DigitTextBox x:Name="ProposedNumberInput" Grid.Column="2" Text="{Binding ProposedNumberText, UpdateSourceTrigger=PropertyChanged}" DigitLimit="19" FieldLabel="شمارهٔ فاکتور" IsEnabled="{Binding CanEditNumber}" FontSize="18" FontWeight="Bold" Width="210" FlowDirection="LeftToRight" TextAlignment="Right" ToolTip="{Binding NumberHelp}" AutomationProperties.Name="شماره فاکتور پیشنهادی"/>
+     <TextBlock Grid.Row="1" Grid.ColumnSpan="4" Text="{Binding NumberValidationError}" TextWrapping="Wrap" Foreground="#A42626"><TextBlock.Style><Style TargetType="TextBlock"><Setter Property="Margin" Value="0,4,0,0"/><Style.Triggers><Trigger Property="Text" Value=""><Setter Property="Visibility" Value="Collapsed"/></Trigger></Style.Triggers></Style></TextBlock.Style></TextBlock>
+    </Grid>
+   </Border>
+   <Border Style="{StaticResource Section}">
+    <StackPanel>
+     <TextBlock Text="1. خریدار" Style="{StaticResource SectionTitle}"/>
+     <StackPanel IsEnabled="{Binding CanEdit}">
+      <Label Content="جستجو و انتخاب خریدار" Target="{Binding ElementName=CustomerSelector}"/>
+      <controls:SuggestionComboBox x:Name="CustomerSelector" ItemsSource="{Binding Customers}" SelectedItem="{Binding SelectedCustomer}" DisplayMemberPath="Name" AutomationProperties.Name="جستجو و انتخاب خریدار" ToolTip="برای دیدن فهرست کلیک کنید؛ برای جستجو نام یا شناسه را بنویسید و سپس یک خریدار را انتخاب کنید."/>
+     </StackPanel>
+     <TextBlock x:Name="CustomerSummary" Text="{Binding CustomerSummary}" TextWrapping="Wrap" LineHeight="28" Margin="0,16,0,10"/>
+     <Button Content="ویرایش اطلاعات این فاکتور" Command="{Binding EditSnapshotCommand}" HorizontalAlignment="Left" Margin="0"/>
+    </StackPanel>
+   </Border>
+   <Border Style="{StaticResource Section}">
+    <StackPanel>
+     <TextBlock Text="2. کالاهای فاکتور" Style="{StaticResource SectionTitle}"/>
+     <Button Content="+ افزودن کالا" Command="{Binding AddItemCommand}" Style="{StaticResource PrimaryButton}" HorizontalAlignment="Left" Margin="0,0,0,12"/>
+     <DataGrid x:Name="InvoiceItems" ItemsSource="{Binding Items}" MinHeight="140" MaxHeight="360" HorizontalScrollBarVisibility="Auto" AutomationProperties.Name="کالاهای فاکتور">
+      <DataGrid.Columns>
+       <DataGridTextColumn Header="کد کالا" Binding="{Binding ProductCode}" Width="85"/>
+       <DataGridTextColumn Header="شرح کالا و خدمات" Binding="{Binding ProductName}" Width="*" MinWidth="160"/>
+       <DataGridTextColumn Header="تعداد" Binding="{Binding QuantityText}" Width="65"/>
+       <DataGridTextColumn Header="واحد اندازه‌گیری" Binding="{Binding Unit}" Width="65"/>
+       <DataGridTextColumn Header="قیمت واحد" Binding="{Binding PriceText}" Width="100"/>
+       <DataGridTextColumn Header="تخفیف" Binding="{Binding DiscountText}" Width="90"/>
+       <DataGridTextColumn Header="مبلغ نهایی" Binding="{Binding FinalLabel}" Width="110"/>
+       <DataGridTemplateColumn Header="عملیات" Width="150"><DataGridTemplateColumn.CellTemplate><DataTemplate>
+        <StackPanel Orientation="Horizontal">
+         <Button Content="ویرایش" Command="{Binding DataContext.EditItemCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}" CommandParameter="{Binding}" Padding="8,4" Margin="4"/>
+         <Button Content="حذف" Command="{Binding DataContext.RemoveItemCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}" CommandParameter="{Binding}" Padding="8,4" Margin="4"/>
+        </StackPanel>
+       </DataTemplate></DataGridTemplateColumn.CellTemplate></DataGridTemplateColumn>
+      </DataGrid.Columns>
+     </DataGrid>
+     <TextBlock Text="همهٔ مبالغ به ریال است. برای تغییر تعداد، قیمت یا تخفیف، ویرایش ردیف را بزنید." TextWrapping="Wrap" Foreground="#526176" LineHeight="26" Margin="0,10,0,0"/>
+    </StackPanel>
+   </Border>
+   <Border x:Name="EditorTotalsSection" Style="{StaticResource Section}" Background="#E8F0F6" Padding="12">
+    <StackPanel>
+     <TextBlock Text="3. جمع فاکتور (ریال)" FontSize="18" FontWeight="Bold" Margin="0,0,0,10"/>
+     <WrapPanel FlowDirection="RightToLeft">
+       <StackPanel MinWidth="110" Margin="8,4"><TextBlock FontSize="16" Text="جمع کالاها"/><TextBlock Text="{Binding GrossLabel}" Margin="0,6,0,8" FontWeight="SemiBold" FontSize="18" TextWrapping="NoWrap" FlowDirection="LeftToRight" Language="en-US" TextAlignment="Right"/></StackPanel>
+       <StackPanel MinWidth="110" Margin="8,4"><TextBlock FontSize="16" Text="جمع تخفیف"/><TextBlock Text="{Binding DiscountLabel}" Margin="0,6,0,8" FontWeight="SemiBold" FontSize="18" TextWrapping="NoWrap" FlowDirection="LeftToRight" Language="en-US" TextAlignment="Right"/></StackPanel>
+       <StackPanel MinWidth="110" Margin="8,4"><TextBlock FontSize="16" Text="مبلغ پس از تخفیف"/><TextBlock Text="{Binding NetLabel}" Margin="0,6,0,8" FontWeight="SemiBold" FontSize="18" TextWrapping="NoWrap" FlowDirection="LeftToRight" Language="en-US" TextAlignment="Right"/></StackPanel>
+       <StackPanel MinWidth="110" Margin="8,4"><TextBlock FontSize="16" Text="مالیات بر ارزش افزوده"/><TextBlock Text="{Binding TaxLabel}" Margin="0,6,0,8" FontWeight="SemiBold" FontSize="18" TextWrapping="NoWrap" FlowDirection="LeftToRight" Language="en-US" TextAlignment="Right"/></StackPanel>
+      <Border x:Name="EditorFinalTotalPanel" Background="Transparent" BorderThickness="0" Padding="0,4" Margin="8,0,8,8" MinWidth="110" VerticalAlignment="Top">
+       <StackPanel><TextBlock Text="مبلغ نهایی" FontSize="16"/><TextBlock x:Name="FinalAmountLabel" Text="{Binding FinalLabel}" FontSize="18" FontWeight="Bold" TextWrapping="NoWrap" FlowDirection="LeftToRight" Language="en-US" TextAlignment="Right" Margin="0,6,0,8"/></StackPanel>
+      </Border>
+     </WrapPanel>
+     <TextBlock x:Name="AmountWordsLabel" Visibility="{Binding ShowAmountWords,Converter={StaticResource BooleanVisibility}}" Text="{Binding AmountInWords}" TextWrapping="Wrap" FontWeight="SemiBold" LineHeight="26" Margin="4,8,4,0"/>
+     <StackPanel Orientation="Horizontal" Margin="4,6,4,0"><TextBlock Text="نرخ مالیات بر ارزش افزوده ثبت‌شده: "/><TextBlock Text="{Binding TaxRateLabel}"/></StackPanel>
+     <TextBlock Text="{Binding TotalsError}" Foreground="#AC2424" TextWrapping="Wrap" Margin="0,6,0,0"/>
+    </StackPanel>
+   </Border>
+   <Border Style="{StaticResource Section}">
+    <StackPanel>
+     <TextBlock Text="4. اطلاعات تکمیلی" Style="{StaticResource SectionTitle}"/>
+     <StackPanel IsEnabled="{Binding CanEditMetadata}">
+      <StackPanel x:Name="InvoiceBankSelection" Margin="0,0,0,14" IsEnabled="{Binding CanSaveDraft}" Visibility="{Binding HasBankAccounts,Converter={StaticResource BooleanVisibility}}"><Label Content="حساب بانکی این فاکتور"/><ComboBox x:Name="BankAccountSelector" ItemsSource="{Binding BankAccounts}" Style="{StaticResource BankAccountComboBox}" SelectedValuePath="Id" SelectedValue="{Binding SelectedBankAccountId}"/><TextBlock Text="حساب انتخاب‌شده هنگام صدور در سابقهٔ فاکتور ثبت می‌شود." TextWrapping="Wrap"/></StackPanel>
+      <WrapPanel>
+       <StackPanel Style="{StaticResource Field}"><Label Content="تاریخ شمسی (سال/ماه/روز) *"/><TextBox x:Name="InvoiceDateInput" Text="{Binding DateText, UpdateSourceTrigger=PropertyChanged}" FlowDirection="LeftToRight" TextAlignment="Right" AutomationProperties.Name="تاریخ شمسی"/></StackPanel>
+       <StackPanel Style="{StaticResource Field}"><Label Content="نوع فروش"/><ComboBox ItemsSource="{Binding SaleTypes}" DisplayMemberPath="Value" SelectedValuePath="Key" SelectedValue="{Binding SaleType}" AutomationProperties.Name="نوع فروش"/></StackPanel>
+       <StackPanel Style="{StaticResource Field}"><Label Content="شمارهٔ قرارداد (اختیاری)"/><TextBox x:Name="ContractNumberInput" Text="{Binding ContractNumber, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="شماره قرارداد"/></StackPanel>
+      </WrapPanel>
+      <TextBlock Text="{Binding PeriodLabel}" Margin="0,0,0,14"/>
+      <Label Content="شرح فاکتور (اختیاری)"/><TextBox x:Name="InvoiceDescriptionInput" Text="{Binding Description, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="شرح فاکتور"/>
+     </StackPanel>
+    </StackPanel>
+   </Border>
+   <Border x:Name="EditorNotesSection" Style="{StaticResource Section}" Padding="12">
+    <StackPanel IsEnabled="{Binding CanEdit}">
+     <Label Content="توضیحات — یادداشت دستی فاکتور (اختیاری)" Target="{Binding ElementName=NotesInput}" FontWeight="Bold"/>
+     <TextBox x:Name="NotesInput" Text="{Binding Notes, UpdateSourceTrigger=PropertyChanged}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="90" VerticalScrollBarVisibility="Auto" AutomationProperties.Name="توضیحات فاکتور"/>
+     <TextBlock Text="این یادداشت جدا از شرح فاکتور و اطلاعات بانکی ذخیره می‌شود." TextWrapping="Wrap" Foreground="#526176" Margin="0,6,0,0"/>
+    </StackPanel>
+   </Border>
+   <Border Background="White" BorderBrush="#DCE2E8" BorderThickness="1" CornerRadius="6" Padding="20" Margin="0,0,0,12">
+    <StackPanel x:Name="FormFeedbackPanel" controls:FormFeedback.RevealOnResult="True">
+     <TextBlock x:Name="FormFeedback" Text="{Binding Message}" Style="{StaticResource StatusMessage}"/>
+     <WrapPanel><Button x:Name="SaveDraftButton" Content="ذخیره پیش‌نویس" Command="{Binding SaveDraftCommand}" Margin="0,0,0,12"/><Button x:Name="IssueButton" Content="صدور فاکتور" Command="{Binding IssueCommand}" Style="{StaticResource PrimaryButton}" Margin="24,0,0,12"/></WrapPanel>
+    </StackPanel>
+   </Border>
+   </StackPanel>
+  </StackPanel>
+ </ScrollViewer>
+</UserControl>

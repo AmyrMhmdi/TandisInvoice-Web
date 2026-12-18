@@ -1,0 +1,109 @@
+<UserControl x:Class="TandisInvoice.App.Views.InvoiceDetailView"
+ xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ xmlns:controls="clr-namespace:TandisInvoice.App.Controls"
+ FlowDirection="RightToLeft" Language="fa-IR" FontFamily="{x:Static controls:AppTypography.Family}" FontSize="{x:Static controls:AppTypography.BodySize}">
+ <UserControl.Resources><ResourceDictionary>
+  <ResourceDictionary.MergedDictionaries><ResourceDictionary Source="/TandisInvoice.App;component/Styles.xaml"/></ResourceDictionary.MergedDictionaries>
+  <controls:InvoiceScreenTextConverter x:Key="InvoiceScreenText"/>
+  <Style x:Key="DetailSection" TargetType="GroupBox">
+   <Setter Property="Padding" Value="8"/><Setter Property="Margin" Value="0,5"/><Setter Property="BorderBrush" Value="#6F8FA9"/><Setter Property="Background" Value="White"/>
+   <Setter Property="HeaderTemplate"><Setter.Value><DataTemplate><Border Background="#E4EFF8" Padding="10,4"><TextBlock Text="{Binding}" Foreground="#173B56" FontWeight="Bold"/></Border></DataTemplate></Setter.Value></Setter>
+  </Style>
+  <DataTemplate x:Key="FieldTemplate">
+   <StackPanel Width="230" Margin="4,3" VerticalAlignment="Top">
+    <TextBlock Text="{Binding Label}" Foreground="#526176" FontSize="15" TextWrapping="Wrap"/>
+    <TextBlock Text="{Binding Converter={StaticResource InvoiceScreenText},ConverterParameter=Field}" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,3,0,0">
+     <TextBlock.Style><Style TargetType="TextBlock"><Setter Property="TextAlignment" Value="Right"/>
+      <Style.Triggers><DataTrigger Binding="{Binding IsLtr}" Value="True"><Setter Property="FlowDirection" Value="LeftToRight"/><Setter Property="Language" Value="en-US"/></DataTrigger>
+       <DataTrigger Binding="{Binding Value}" Value="در سابقهٔ موجود ثبت نشده است."><Setter Property="FlowDirection" Value="RightToLeft"/><Setter Property="Foreground" Value="#795B22"/></DataTrigger>
+      </Style.Triggers>
+     </Style></TextBlock.Style>
+    </TextBlock>
+   </StackPanel>
+  </DataTemplate>
+  <DataTemplate x:Key="PartyFieldTemplate">
+   <Border Width="300" Margin="4,0" Padding="3,6" BorderBrush="#CAD9E5" BorderThickness="0,0,0,1">
+    <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="90"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+     <TextBlock Text="{Binding Label}" FontSize="15" Foreground="#526176" TextWrapping="Wrap" Margin="0,0,0,3"/>
+     <TextBlock Grid.Column="1" Text="{Binding Converter={StaticResource InvoiceScreenText},ConverterParameter=Field}" FontWeight="SemiBold" TextWrapping="Wrap">
+      <TextBlock.Style><Style TargetType="TextBlock"><Setter Property="TextAlignment" Value="Right"/><Style.Triggers>
+       <DataTrigger Binding="{Binding IsLtr}" Value="True"><Setter Property="FlowDirection" Value="LeftToRight"/><Setter Property="Language" Value="en-US"/></DataTrigger>
+       <DataTrigger Binding="{Binding Value}" Value="در سابقهٔ موجود ثبت نشده است."><Setter Property="FlowDirection" Value="RightToLeft"/><Setter Property="Foreground" Value="#795B22"/></DataTrigger>
+      </Style.Triggers></Style></TextBlock.Style>
+     </TextBlock>
+    </Grid>
+   </Border>
+  </DataTemplate>
+  <DataTemplate x:Key="BreakdownTemplate"><StackPanel MaxWidth="165" Margin="8,3"><TextBlock Text="{Binding Label}" FontSize="15" TextWrapping="Wrap"/><TextBlock Text="{Binding Value}" FontWeight="Bold" TextWrapping="Wrap" Margin="0,6,0,0" TextAlignment="Right"/></StackPanel></DataTemplate>
+  <Style x:Key="Fields" TargetType="ItemsControl">
+   <Setter Property="ItemTemplate" Value="{StaticResource FieldTemplate}"/>
+   <Setter Property="ItemsPanel"><Setter.Value><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></Setter.Value></Setter>
+  </Style>
+  <Style x:Key="ItemText" TargetType="TextBlock"><Setter Property="TextWrapping" Value="Wrap"/><Setter Property="Padding" Value="4,6"/><Setter Property="VerticalAlignment" Value="Center"/><Setter Property="FontWeight" Value="SemiBold"/></Style>
+  <Style x:Key="NumberText" TargetType="TextBlock" BasedOn="{StaticResource ItemText}">
+   <Setter Property="FlowDirection" Value="LeftToRight"/><Setter Property="Language" Value="en-US"/><Setter Property="TextAlignment" Value="Right"/><Setter Property="FontWeight" Value="Bold"/>
+   <Style.Triggers><DataTrigger Binding="{Binding Text,RelativeSource={RelativeSource Self}}" Value="در سابقهٔ موجود ثبت نشده است."><Setter Property="FlowDirection" Value="RightToLeft"/><Setter Property="Foreground" Value="#795B22"/></DataTrigger></Style.Triggers>
+  </Style>
+ </ResourceDictionary></UserControl.Resources>
+ <ScrollViewer x:Name="DetailScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+  <StackPanel Margin="4">
+   <StackPanel Orientation="Horizontal" FlowDirection="LeftToRight" HorizontalAlignment="Left">
+    <Button x:Name="PrintPreviewButton" Content="پیش‌نمایش چاپ / چاپ…" Click="PrintPreview_Click" Margin="0,0,8,6"/>
+    <Button x:Name="ExportExcelButton" Content="ذخیره Excel…" Click="ExportExcel_Click" Visibility="{Binding CanExportExcel,Converter={StaticResource BooleanVisibility}}" Margin="0,0,0,6"/>
+   </StackPanel>
+   <Button Content="بازگشت به فاکتور کل" Command="{Binding BackCommand}" Visibility="{Binding HasBack,Converter={StaticResource BooleanVisibility}}" HorizontalAlignment="Right" Margin="0,0,0,6"/>
+   <Border Background="#E4EFF8" BorderBrush="#6F8FA9" BorderThickness="1" Padding="10,8">
+    <StackPanel><TextBlock Text="صورت‌حساب فروش کالا و خدمات" FontSize="18" FontWeight="Bold" Foreground="#173B56" TextAlignment="Center"/>
+     <TextBlock Text="{Binding Heading}" FontSize="20" FontWeight="Bold" TextWrapping="Wrap" Margin="0,5,0,0"/>
+     <TextBlock x:Name="InvoiceSourceStatus" Text="{Binding Converter={StaticResource InvoiceScreenText},ConverterParameter=Status}" FontWeight="Bold" TextWrapping="Wrap" Margin="0,4,0,0"/>
+     <ItemsControl ItemsSource="{Binding HeaderFields}" Style="{StaticResource Fields}"/>
+    </StackPanel>
+   </Border>
+   <GroupBox Header="مشخصات فروشنده — اطلاعات زمان صدور" Style="{StaticResource DetailSection}"><ItemsControl x:Name="SellerFields" ItemsSource="{Binding SellerFields}" Style="{StaticResource Fields}" ItemTemplate="{StaticResource PartyFieldTemplate}"/></GroupBox>
+   <GroupBox Header="مشخصات خریدار" Style="{StaticResource DetailSection}"><ItemsControl x:Name="BuyerFields" ItemsSource="{Binding BuyerFields}" Style="{StaticResource Fields}" ItemTemplate="{StaticResource PartyFieldTemplate}"/></GroupBox>
+   <TextBlock Text="{Binding Availability,Converter={StaticResource InvoiceScreenText},ConverterParameter=Availability}" Foreground="#795B22" TextWrapping="Wrap" Margin="4,5"><TextBlock.Style><Style TargetType="TextBlock"><Style.Triggers><Trigger Property="Text" Value=""><Setter Property="Visibility" Value="Collapsed"/></Trigger></Style.Triggers></Style></TextBlock.Style></TextBlock>
+   <GroupBox Header="مشخصات کالا و خدمات — همهٔ مبالغ به ریال" Style="{StaticResource DetailSection}">
+    <DataGrid x:Name="DetailItems" ItemsSource="{Binding Items}" IsReadOnly="True" AutoGenerateColumns="False" CanUserAddRows="False" CanUserDeleteRows="False" CanUserReorderColumns="False"
+     VirtualizingPanel.ScrollUnit="Pixel" MaxHeight="440" MinHeight="65" RowHeight="NaN" MinRowHeight="30" ColumnHeaderHeight="NaN" GridLinesVisibility="All" BorderBrush="#567993" BorderThickness="1.5" VerticalGridLinesBrush="#7D9BB2" HorizontalGridLinesBrush="#7D9BB2"
+     ScrollViewer.HorizontalScrollBarVisibility="Auto" ScrollViewer.VerticalScrollBarVisibility="Auto" AutomationProperties.Name="اقلام فقط خواندنی فاکتور — یازده ستون">
+     <DataGrid.ColumnHeaderStyle><Style TargetType="DataGridColumnHeader"><Setter Property="Background" Value="#E4EFF8"/><Setter Property="Foreground" Value="#173B56"/><Setter Property="Padding" Value="5,7"/><Setter Property="HorizontalContentAlignment" Value="Center"/><Setter Property="ContentTemplate"><Setter.Value><DataTemplate><TextBlock Text="{Binding}" TextWrapping="Wrap" TextAlignment="Center"/></DataTemplate></Setter.Value></Setter></Style></DataGrid.ColumnHeaderStyle>
+     <DataGrid.Columns>
+      <DataGridTextColumn Header="ردیف" Binding="{Binding RowNumber}" Width="45" ElementStyle="{StaticResource NumberText}"/>
+      <DataGridTextColumn Header="کد کالا" Binding="{Binding Code}" Width="110" ElementStyle="{StaticResource NumberText}"/>
+      <DataGridTextColumn Header="شرح کالا و خدمات" Binding="{Binding Product}" Width="2*" MinWidth="180" ElementStyle="{StaticResource ItemText}"/>
+      <DataGridTextColumn Header="تعداد / مقدار" Binding="{Binding Quantity}" Width="85" ElementStyle="{StaticResource NumberText}"/>
+      <DataGridTextColumn Header="واحد اندازه‌گیری" Binding="{Binding Unit}" Width="65" ElementStyle="{StaticResource ItemText}"/>
+      <DataGridTextColumn Header="مبلغ واحد (ریال)" Binding="{Binding Price,Converter={StaticResource InvoiceScreenText},ConverterParameter=Amount}" Width="125" ElementStyle="{StaticResource NumberText}"/>
+      <DataGridTextColumn Header="مبلغ کل" Binding="{Binding Gross,Converter={StaticResource InvoiceScreenText},ConverterParameter=Amount}" Width="125" ElementStyle="{StaticResource NumberText}"/>
+      <DataGridTextColumn Header="مبلغ تخفیف" Binding="{Binding Discount,Converter={StaticResource InvoiceScreenText},ConverterParameter=Amount}" Width="110" ElementStyle="{StaticResource NumberText}"/>
+      <DataGridTextColumn Header="مبلغ کل پس از تخفیف" Binding="{Binding Net,Converter={StaticResource InvoiceScreenText},ConverterParameter=Amount}" Width="125" ElementStyle="{StaticResource NumberText}"/>
+      <DataGridTextColumn Header="مالیات بر ارزش افزوده" Binding="{Binding Tax,Converter={StaticResource InvoiceScreenText},ConverterParameter=Amount}" Width="115" ElementStyle="{StaticResource NumberText}"/>
+      <DataGridTextColumn Header="جمع مبلغ کل بعلاوه مالیات بر ارزش افزوده (ریال)" Binding="{Binding Final,Converter={StaticResource InvoiceScreenText},ConverterParameter=Amount}" Width="145" ElementStyle="{StaticResource NumberText}"/>
+     </DataGrid.Columns>
+    </DataGrid>
+   </GroupBox>
+   <GroupBox x:Name="TotalsSection" Header="جمع مبالغ — ریال" Style="{StaticResource DetailSection}"><StackPanel>
+    <Grid x:Name="DisplayTotalsRow" FlowDirection="RightToLeft"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+     <Border x:Name="FinalTotalPanel" Grid.Column="1" BorderThickness="0" Padding="0" Margin="8,3" Width="180" VerticalAlignment="Top">
+      <StackPanel><TextBlock Text="مبلغ نهایی" FontSize="15" FontWeight="Bold"/><TextBlock x:Name="ViewerFinalAmount" Text="{Binding FinalAmount,Converter={StaticResource InvoiceScreenText},ConverterParameter=Amount}" FontSize="20" FontWeight="Bold" Foreground="#173B56" TextWrapping="Wrap" Margin="0,6,0,0"/>
+      </StackPanel>
+     </Border>
+     <ItemsControl x:Name="DisplayBreakdown" ItemsSource="{Binding Breakdown}" Style="{StaticResource Fields}" ItemTemplate="{StaticResource BreakdownTemplate}" FlowDirection="RightToLeft"/>
+    </Grid>
+    <TextBlock x:Name="DetailAmountWords" Text="{Binding AmountWords}" FontWeight="Normal" TextAlignment="Right" LineHeight="26" TextWrapping="Wrap" Margin="4,6,4,0"/>
+
+   </StackPanel></GroupBox>
+   <GroupBox x:Name="NotesSection" Header="توضیحات" Style="{StaticResource DetailSection}"><TextBlock x:Name="ViewerNotes" Text="{Binding Notes,Converter={StaticResource InvoiceScreenText},ConverterParameter=Optional}" TextWrapping="Wrap" LineHeight="25" Margin="4"/></GroupBox>
+   <GroupBox x:Name="SignaturesSection" Header="محل امضا و تأیید فروشنده / خریدار" Style="{StaticResource DetailSection}"><TextBlock Text="{Binding Signatures}" TextWrapping="Wrap" Margin="4"/></GroupBox>
+   <GroupBox x:Name="BankingSection" Header="اطلاعات بانکی (متن سابقه)" Style="{StaticResource DetailSection}"><TextBlock Text="{Binding Banking,Converter={StaticResource InvoiceScreenText},ConverterParameter=Optional}" TextWrapping="Wrap" Margin="4"/></GroupBox>
+   <Expander x:Name="TechnicalDetails" Header="جزئیات منبع و گزارش بررسی" IsExpanded="False" Margin="0,8">
+    <StackPanel Margin="8"><TextBlock Text="{Binding Report}" TextWrapping="Wrap"/>
+     <TextBlock Text="{Binding ItemsNotice}" TextWrapping="Wrap" Foreground="#795B22" Margin="0,6"/>
+     <ItemsControl ItemsSource="{Binding SourceFields}" Style="{StaticResource Fields}"/>
+     <TextBlock Text="اطلاعات خلاصهٔ متناظر (مستقل از مقادیر داخل برگه)" FontWeight="Bold" Margin="0,6"/>
+     <ItemsControl ItemsSource="{Binding SummaryFields}" Style="{StaticResource Fields}"/>
+    </StackPanel>
+   </Expander>
+  </StackPanel>
+ </ScrollViewer>
+</UserControl>

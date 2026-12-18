@@ -1,0 +1,87 @@
+@page "/demo-calculation"
+@using TandisInvoice.Core
+@using TandisInvoice.Core.Invoicing
+
+<PageTitle>نمونهٔ محاسبهٔ فاکتور — تندیس</PageTitle>
+<h1>نمونهٔ محاسبهٔ فاکتور</h1>
+<p>داده‌های مصنوعی — فقط مشاهده</p>
+<dl>
+    <dt>خریدار</dt>
+    <dd>@invoice.Customer.Name</dd>
+    <dt>تاریخ</dt>
+    <dd><bdi dir="ltr">@InvoiceDates.ToPersian(invoice.Date)</bdi></dd>
+    <dt>نوع فروش</dt>
+    <dd>نقدی</dd>
+    <dt>نرخ مالیات</dt>
+    <dd>۱۰٪</dd>
+</dl>
+<div style="overflow-x: auto;">
+    <table>
+        <caption>ردیف نمونه — مبالغ به ریال</caption>
+        <thead>
+            <tr>
+                <th scope="col">کالا</th>
+                <th scope="col">واحد</th>
+                <th scope="col">مقدار</th>
+                <th scope="col">قیمت واحد</th>
+                <th scope="col">مبلغ قبل از تخفیف</th>
+                <th scope="col">تخفیف</th>
+                <th scope="col">مبلغ پس از تخفیف</th>
+                <th scope="col">مالیات</th>
+                <th scope="col">مبلغ نهایی</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>@invoice.Items[0].ProductName</td>
+                <td>@invoice.Items[0].Unit</td>
+                <td><bdi dir="ltr">@QuantityText</bdi></td>
+                <td><bdi dir="ltr">@PersianInput.FormatRials(invoice.Items[0].UnitPriceRials)</bdi></td>
+                <td><bdi dir="ltr">@PersianInput.FormatRials(lineAmounts.Gross)</bdi></td>
+                <td><bdi dir="ltr">@PersianInput.FormatRials(lineAmounts.Discount)</bdi></td>
+                <td><bdi dir="ltr">@PersianInput.FormatRials(lineAmounts.Net)</bdi></td>
+                <td><bdi dir="ltr">@PersianInput.FormatRials(lineAmounts.Tax)</bdi></td>
+                <td><bdi dir="ltr">@PersianInput.FormatRials(lineAmounts.Final)</bdi></td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+<dl>
+    <dt>جمع قبل از تخفیف (ریال)</dt>
+    <dd><bdi dir="ltr">@PersianInput.FormatRials(totals.Gross)</bdi></dd>
+    <dt>جمع تخفیف (ریال)</dt>
+    <dd><bdi dir="ltr">@PersianInput.FormatRials(totals.Discount)</bdi></dd>
+    <dt>جمع پس از تخفیف (ریال)</dt>
+    <dd><bdi dir="ltr">@PersianInput.FormatRials(totals.Net)</bdi></dd>
+    <dt>جمع مالیات (ریال)</dt>
+    <dd><bdi dir="ltr">@PersianInput.FormatRials(totals.Tax)</bdi></dd>
+    <dt>مبلغ نهایی (ریال)</dt>
+    <dd><strong><bdi dir="ltr">@PersianInput.FormatRials(totals.Final)</bdi></strong></dd>
+</dl>
+
+@code {
+    private const string QuantityText = "1.234567";
+    private readonly InvoiceDocument invoice = new()
+    {
+        Date = new DateOnly(2026, 10, 16),
+        Customer = new CustomerSnapshot { Name = "خریدار نمونه" },
+        SaleType = SaleType.Cash,
+        TaxBasisPoints = 1000,
+        Items = [new InvoiceLine
+        {
+            ProductName = "کالای نمونه", Unit = "عدد",
+            QuantityMicros = InvoiceCalculator.ParseQuantity(QuantityText),
+            UnitPriceRials = 1_000_000, DiscountRials = 34_567
+        }]
+    };
+    private LineAmounts lineAmounts = new(0, 0, 0, 0, 0);
+    private InvoiceTotals totals = InvoiceTotals.Zero;
+
+    protected override void OnInitialized()
+    {
+        totals = InvoiceCalculator.Calculate(invoice);
+        lineAmounts = InvoiceCalculator.Calculate(invoice.Items[0], invoice.TaxBasisPoints);
+        if (totals.Final != 1_320_000)
+            throw new InvalidOperationException("مبلغ نمونه با نتیجهٔ مرجع سازگار نیست.");
+    }
+}

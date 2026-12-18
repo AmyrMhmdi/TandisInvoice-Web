@@ -1,0 +1,76 @@
+<UserControl x:Class="TandisInvoice.App.Views.HistoricalSummaryView"
+ xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="clr-namespace:TandisInvoice.App.Controls"
+ FlowDirection="RightToLeft" Language="fa-IR" FontFamily="{x:Static controls:AppTypography.Family}" FontSize="{x:Static controls:AppTypography.BodySize}">
+ <UserControl.Resources><ResourceDictionary><ResourceDictionary.MergedDictionaries><ResourceDictionary Source="/TandisInvoice.App;component/Styles.xaml"/></ResourceDictionary.MergedDictionaries></ResourceDictionary></UserControl.Resources>
+ <Grid><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+  <StackPanel>
+   <WrapPanel IsEnabled="{Binding IsAvailable}">
+    <Button Content="خروجی Excel سفارشی" Click="CustomExport_Click" Margin="0,0,8,4"/>
+    <Button Content="نمایش موقت Excel" Click="Select_Click" Margin="0,0,8,4"/>
+    <Button Content="افزودن سوابق از Excel" Click="ImportLegacy_Click" IsEnabled="{Binding CanImportLegacy}" Visibility="{Binding LegacyImportAvailable,Converter={StaticResource BooleanVisibility}}" Margin="0,0,8,4"/>
+    <Button Content="ذخیرهٔ جزئیات در DEMO" Command="{Binding ImportDetailsCommand}" Margin="0,0,8,4" Visibility="{Binding DetailImportAvailable,Converter={StaticResource BooleanVisibility}}"/>
+    <Button Content="واردکردن خلاصه‌ها در DEMO" Command="{Binding ImportCommand}" Margin="0,0,8,4" Visibility="{Binding ImportAvailable,Converter={StaticResource BooleanVisibility}}"/>
+    <Button Content="بازخوانی سوابق" Command="{Binding StoredCommand}" Margin="0,0,8,4" Visibility="{Binding HasStoredSummaries,Converter={StaticResource BooleanVisibility}}"/>
+   </WrapPanel>
+   <TextBlock Text="{Binding BusyMessage}" Visibility="{Binding IsBusy,Converter={StaticResource BooleanVisibility}}" Margin="0,4"/>
+   <Expander Header="گزارش و جزئیات" IsExpanded="False" Margin="0,4">
+    <ScrollViewer MaxHeight="190" VerticalScrollBarVisibility="Auto"><StackPanel>
+   <TextBlock Text="{Binding DataMode}" FontSize="11" Foreground="#52677A" TextWrapping="Wrap"/>
+   <TextBlock Text="{Binding ImportReport}" FontWeight="Bold" TextWrapping="Wrap"/>
+   <TextBlock Text="{Binding DetailImportReport}" FontWeight="Bold" TextWrapping="Wrap"/>
+   <TextBlock Text="{Binding NumberingNotice}" Foreground="#925300" TextWrapping="Wrap"/>
+   <TextBlock Text="{Binding ConflictNotice}" Foreground="#A42626" FontWeight="Bold" TextWrapping="Wrap"/>
+   <TextBlock Text="{Binding ExtractionReport}" FontSize="11" Foreground="#52677A" TextWrapping="Wrap"/>
+     <TextBlock Text="{Binding Report}" TextWrapping="Wrap"/>
+     <TextBlock Text="{Binding ValidationHeading}" TextWrapping="Wrap" Foreground="#925300"/>
+     <TextBlock Text="{Binding ReadinessReport}" TextWrapping="Wrap" FontWeight="Bold" Foreground="#173B56" Margin="0,5,0,2"/>
+     <ItemsControl ItemsSource="{Binding ReadinessIssues}"><ItemsControl.ItemTemplate><DataTemplate><TextBlock Text="{Binding Label}" TextWrapping="Wrap" Margin="0,2"><TextBlock.Style><Style TargetType="TextBlock"><Setter Property="Foreground" Value="#925300"/><Style.Triggers><DataTrigger Binding="{Binding Severity}" Value="Blocking"><Setter Property="Foreground" Value="#A42626"/><Setter Property="FontWeight" Value="Bold"/></DataTrigger></Style.Triggers></Style></TextBlock.Style></TextBlock></DataTemplate></ItemsControl.ItemTemplate></ItemsControl>
+     <ItemsControl ItemsSource="{Binding Preview.Issues}"><ItemsControl.ItemTemplate><DataTemplate><TextBlock Text="{Binding Label}" TextWrapping="Wrap" Margin="0,2"/></DataTemplate></ItemsControl.ItemTemplate></ItemsControl>
+     <ItemsControl ItemsSource="{Binding DetailPreview.Issues}"><ItemsControl.ItemTemplate><DataTemplate><TextBlock Text="{Binding Label}" TextWrapping="Wrap" Margin="0,2"/></DataTemplate></ItemsControl.ItemTemplate></ItemsControl>
+     <TextBlock Text="{Binding ImportDetails}" TextWrapping="Wrap"/>
+     <TextBlock Text="{Binding DetailImportMessages}" TextWrapping="Wrap"/>
+     <TextBlock Text="{Binding DetailBackupPath}" FlowDirection="LeftToRight" Language="en-US" TextAlignment="Left" TextWrapping="Wrap"/>
+     <TextBlock Text="{Binding SourcePath}" FlowDirection="LeftToRight" TextAlignment="Left" Language="en-US" TextWrapping="Wrap"/>
+     <TextBlock Text="{Binding ImportBackupPath}" FlowDirection="LeftToRight" Language="en-US" TextAlignment="Left" TextWrapping="Wrap"/>
+    </StackPanel></ScrollViewer>
+   </Expander>
+   <WrapPanel IsEnabled="{Binding IsAvailable}" Margin="0,2,0,6">
+    <TextBlock Text="جستجو" VerticalAlignment="Center" Margin="0,0,5,0"/><TextBox Width="150" Text="{Binding Search,UpdateSourceTrigger=PropertyChanged}" Margin="0,0,10,0"/>
+    <TextBlock Text="سال" VerticalAlignment="Center" Margin="0,0,5,0"/><ComboBox Width="80" ItemsSource="{Binding Years}" SelectedItem="{Binding Year}" Margin="0,0,10,0"/>
+    <TextBlock Text="دوره" VerticalAlignment="Center" Margin="0,0,5,0"/><ComboBox Width="80" ItemsSource="{Binding Periods}" SelectedItem="{Binding Period}" Margin="0,0,10,0"/>
+    <TextBlock Text="مؤدیان" VerticalAlignment="Center" Margin="0,0,5,0"/><ComboBox Width="115" ItemsSource="{Binding Statuses}" SelectedItem="{Binding Status}" Margin="0,0,10,0"/>
+    <CheckBox Content="فقط مسئله‌دار" IsChecked="{Binding OnlyProblems}" Margin="0,0,10,0"/>
+    <Button Content="پاک‌کردن فیلترها" Click="Reset_Click" Margin="0" Padding="8,4"/>
+   </WrapPanel>
+   <TextBlock Text="{Binding FilterSummary}" Foreground="#4472C4" Margin="0,0,0,4"/>
+  </StackPanel>
+  <DataGrid x:Name="SummaryGrid" MouseDoubleClick="Summary_DoubleClick" Grid.Row="1" ItemsSource="{Binding Rows}" IsReadOnly="True" AutoGenerateColumns="False" CanUserAddRows="False" CanUserDeleteRows="False" CanUserReorderColumns="False" RowHeaderWidth="76" MinRowHeight="27" RowHeight="29" FontSize="12" ColumnHeaderHeight="66" GridLinesVisibility="All" HorizontalGridLinesBrush="#D9E4F1" VerticalGridLinesBrush="#D9E4F1" Background="White" AlternatingRowBackground="#EDF3FA" ScrollViewer.HorizontalScrollBarVisibility="Auto" ScrollViewer.VerticalScrollBarVisibility="Auto" EnableRowVirtualization="True">
+   <DataGrid.RowHeaderStyle><Style TargetType="DataGridRowHeader"><Setter Property="FontSize" Value="10"/><Setter Property="ToolTip" Value="{Binding Details}"/></Style></DataGrid.RowHeaderStyle>
+   <DataGrid.ColumnHeaderStyle><Style TargetType="DataGridColumnHeader"><Setter Property="Background" Value="#4472C4"/><Setter Property="Foreground" Value="White"/><Setter Property="Padding" Value="3"/><Setter Property="HorizontalContentAlignment" Value="Center"/><Setter Property="ContentTemplate"><Setter.Value><DataTemplate><TextBlock Text="{Binding}" TextWrapping="Wrap" TextAlignment="Center"/></DataTemplate></Setter.Value></Setter></Style></DataGrid.ColumnHeaderStyle>
+   <DataGrid.RowStyle><Style TargetType="DataGridRow"><Setter Property="Header" Value="{Binding RowHeaderLabel}"/><Setter Property="ToolTip" Value="{Binding Details}"/><Style.Triggers>
+    <DataTrigger Binding="{Binding Cancelled}" Value="True"><Setter Property="Foreground" Value="#78543F"/></DataTrigger>
+    <DataTrigger Binding="{Binding Accepted}" Value="False"><Setter Property="Background" Value="#FFF0ED"/><Setter Property="Foreground" Value="#9C2424"/></DataTrigger>
+    <Trigger Property="IsSelected" Value="True"><Setter Property="Background" Value="#C9DDF5"/><Setter Property="Foreground" Value="#172C3E"/></Trigger>
+   </Style.Triggers></Style></DataGrid.RowStyle>
+  </DataGrid>
+  <StackPanel Grid.Row="2" Margin="0,6"><TextBlock Text="{Binding FilteredTotals}" TextWrapping="Wrap" FontWeight="Bold" Foreground="#173B56"/><TextBlock Text="{Binding SelectedItem.RecordLabel,ElementName=SummaryGrid}" TextWrapping="Wrap" FontSize="11" Foreground="#52677A"/></StackPanel>
+  <Popup x:Name="ColumnFilterPopup" StaysOpen="False" AllowsTransparency="True" Placement="Bottom" PreviewKeyDown="Filter_KeyDown">
+   <Border BorderBrush="#4472C4" BorderThickness="1" Background="White" Padding="12" Width="310" FlowDirection="RightToLeft">
+    <StackPanel>
+     <TextBlock x:Name="FilterTitle" FontWeight="Bold" Foreground="#173B56" TextWrapping="Wrap" Margin="0,0,0,8"/>
+     <StackPanel x:Name="ContainsPanel"><TextBlock Text="شامل عبارت"/><TextBox x:Name="FilterText"/></StackPanel>
+     <StackPanel x:Name="ExactPanel"><TextBlock Text="انتخاب مقدار دقیق (با تایپ جستجو کنید)"/><ComboBox x:Name="FilterExact" DisplayMemberPath="Label" IsTextSearchEnabled="True" MaxDropDownHeight="220"/></StackPanel>
+     <StackPanel x:Name="RangePanel">
+      <TextBlock x:Name="RangeHint" TextWrapping="Wrap" Margin="0,0,0,4"/>
+      <DockPanel><TextBlock Text="از" Width="30" VerticalAlignment="Center"/><TextBox x:Name="FilterFrom" FlowDirection="LeftToRight" Language="en-US"/></DockPanel>
+      <DockPanel Margin="0,4,0,0"><TextBlock Text="تا" Width="30" VerticalAlignment="Center"/><TextBox x:Name="FilterTo" FlowDirection="LeftToRight" Language="en-US"/></DockPanel>
+      <TextBlock Text="حدهای خالی آزادند؛ هر دو حد شامل بازه هستند." FontSize="11" Foreground="#52677A" Margin="0,4"/>
+     </StackPanel>
+     <TextBlock x:Name="FilterError" Foreground="#A42626" TextWrapping="Wrap" Margin="0,4"/>
+     <WrapPanel><Button x:Name="ApplyColumnButton" Content="اعمال فیلتر" Click="ApplyFilter_Click" Margin="0,0,5,0" Padding="8,4"/><Button x:Name="ClearColumnButton" Content="پاک‌کردن ستون" Click="ClearFilter_Click" Margin="0,0,5,0" Padding="8,4"/><Button x:Name="CloseColumnButton" Content="بستن" Click="CloseFilter_Click" Margin="0" Padding="8,4"/></WrapPanel>
+    </StackPanel>
+   </Border>
+  </Popup>
+ </Grid>
+</UserControl>

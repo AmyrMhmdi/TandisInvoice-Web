@@ -1,0 +1,60 @@
+<UserControl x:Class="TandisInvoice.App.Views.ProductsEditorView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="clr-namespace:TandisInvoice.App.Controls"
+    FlowDirection="RightToLeft" Language="fa-IR" FontFamily="{x:Static controls:AppTypography.Family}" FontSize="{x:Static controls:AppTypography.BodySize}">
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="/TandisInvoice.App;component/Styles.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </UserControl.Resources>
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="20">
+        <StackPanel>
+            <StackPanel IsEnabled="{Binding EditorEnabled}" Style="{StaticResource Field}">
+                <Label Content="دستهٔ کالا *" Target="{Binding ElementName=CategoryInput}" />
+                <ComboBox x:Name="CategoryInput" ItemsSource="{Binding Categories}" SelectedItem="{Binding EditorCategory}" AutomationProperties.Name="دستهٔ کالا" />
+            </StackPanel>
+            <Border Background="White" BorderBrush="#DCE2E8" BorderThickness="1" CornerRadius="5" Padding="20" Margin="0,12,0,0">
+                <WrapPanel x:Name="ProductDetails" IsEnabled="{Binding ProductDetailsEnabled}">
+                    <StackPanel Style="{StaticResource Field}">
+                        <Label Content="نام کالا *" Target="{Binding ElementName=NameInput}" />
+                        <TextBox x:Name="NameInput" AutomationProperties.Name="نام کالا *"
+                                 Text="{Binding Editor.Name, UpdateSourceTrigger=PropertyChanged}"
+                                  />
+                    </StackPanel>
+                    <StackPanel Style="{StaticResource Field}">
+                        <Label Content="کد کالا (اختیاری)" Target="{Binding ElementName=ProductCodeInput}" />
+                        <TextBox x:Name="ProductCodeInput" AutomationProperties.Name="کد کالا (اختیاری)"
+                                 FlowDirection="LeftToRight" TextAlignment="Left" Language="en-US"
+                                 Text="{Binding Editor.ProductCode, UpdateSourceTrigger=PropertyChanged}"
+                                  />
+                    </StackPanel>
+                    <StackPanel Style="{StaticResource Field}">
+                        <Label Content="واحد *" Target="{Binding ElementName=UnitInput}" />
+                        <ComboBox x:Name="UnitInput" AutomationProperties.Name="واحد کالا" ItemsSource="{Binding Units}"
+                                  SelectedItem="{Binding Editor.Unit, UpdateSourceTrigger=PropertyChanged}" />
+                        <Button Content="مدیریت واحدها" Click="ManageUnits_Click" Margin="0,6,0,0" HorizontalAlignment="Right" />
+
+                    </StackPanel>
+                    <StackPanel Style="{StaticResource Field}">
+                        <Label Content="قیمت پیش‌فرض (ریال) *" Target="{Binding ElementName=PriceInput}" />
+                        <controls:RialTextBox x:Name="PriceInput" AutomationProperties.Name="قیمت پیش‌فرض (ریال) *"
+                                 Text="{Binding PriceText, UpdateSourceTrigger=PropertyChanged}" FlowDirection="LeftToRight" TextAlignment="Right"
+                                  />
+                    </StackPanel>
+                    <StackPanel Style="{StaticResource Field}"><CheckBox Content="کالا فعال است" IsChecked="{Binding Editor.IsActive}" /></StackPanel>
+
+                </WrapPanel>
+            </Border>
+            <StackPanel x:Name="FormFeedbackPanel" controls:FormFeedback.RevealOnResult="True" Margin="0,12,0,10">
+                <TextBlock x:Name="FormFeedback" Text="{Binding Message}" Style="{StaticResource StatusMessage}" />
+                <WrapPanel>
+                    <Button x:Name="SaveButton" Content="ذخیره" Command="{Binding SaveCommand}" Style="{StaticResource PrimaryButton}" />
+                    <Button Content="انصراف" IsCancel="True" Command="{Binding CancelCommand}" />
+                </WrapPanel>
+            </StackPanel>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

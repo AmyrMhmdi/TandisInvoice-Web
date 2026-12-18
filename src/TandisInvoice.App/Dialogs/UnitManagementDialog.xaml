@@ -1,0 +1,19 @@
+<dialogs:DialogWindow x:Class="TandisInvoice.App.Dialogs.UnitManagementDialog"
+ xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ xmlns:dialogs="clr-namespace:TandisInvoice.App.Dialogs" xmlns:controls="clr-namespace:TandisInvoice.App.Controls"
+ Title="مدیریت واحدها" Width="540" Height="580" MinWidth="420">
+ <Grid Margin="24" FlowDirection="RightToLeft">
+  <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+  <TextBlock Text="واحد را اضافه کنید یا واحد بدون استفاده را حذف کنید. واحدهای مورد استفاده در کالاها قابل حذف نیستند." TextWrapping="Wrap" LineHeight="26" Margin="0,0,0,12"/>
+  <ListBox Grid.Row="1" x:Name="UnitsList" ItemsSource="{Binding Units}" SelectedItem="{Binding Selected}" IsEnabled="{Binding IsAvailable}" AutomationProperties.Name="فهرست واحدها" Padding="8"/>
+  <StackPanel Grid.Row="2" IsEnabled="{Binding IsAvailable}" Margin="0,14,0,0">
+   <Label Content="نام واحد جدید" Target="{Binding ElementName=NewUnitInput}"/>
+   <TextBox x:Name="NewUnitInput" Text="{Binding NewUnitName, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="نام واحد جدید"/>
+   <WrapPanel Margin="0,10,0,0"><Button Content="افزودن واحد" Command="{Binding AddCommand}"/><Button Content="حذف واحد انتخاب‌شده" Command="{Binding DeleteCommand}"/></WrapPanel>
+  </StackPanel>
+  <StackPanel Grid.Row="3" controls:FormFeedback.RevealOnResult="True">
+   <TextBlock Text="{Binding Message}" Style="{StaticResource StatusMessage}"/>
+   <Button Content="بستن" IsCancel="True" IsEnabled="{Binding IsAvailable}" HorizontalAlignment="Left"/>
+  </StackPanel>
+ </Grid>
+</dialogs:DialogWindow>

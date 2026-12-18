@@ -1,0 +1,27 @@
+:root {
+    font-family: Tahoma, Arial, sans-serif;
+    color: #172b43;
+    background: #f4f7fb;
+    line-height: 1.9;
+}
+body { margin: 0; }
+main {
+    max-width: 48rem;
+    margin: 3rem auto;
+    padding: 1.5rem;
+    background: white;
+    border: 1px solid #dbe4ee;
+    border-radius: .75rem;
+}
+h1 { font-size: 1.6rem; }
+button {
+    font: inherit;
+    color: white;
+    background: #174f87;
+    border: 0;
+    border-radius: .35rem;
+    padding: .4rem 1rem;
+    cursor: pointer;
+}
+button:focus-visible, a:focus-visible { outline: 3px solid #d17c00; outline-offset: 3px; }
+@media (max-width: 52rem) { main { margin: 1rem; } }

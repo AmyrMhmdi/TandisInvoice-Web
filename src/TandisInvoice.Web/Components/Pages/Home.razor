@@ -1,0 +1,12 @@
+@page "/"
+
+<PageTitle>تندیس — نسخهٔ وب آزمایشی</PageTitle>
+<h1>تندیس — نسخهٔ وب آزمایشی</h1>
+<p>به صفحهٔ آغازین پروژهٔ وب تندیس خوش آمدید.</p>
+<button type="button" @onclick="ShowMessage">بررسی تعامل صفحه</button>
+<p role="status" aria-live="polite">@message</p>
+
+@code {
+    private string message = "";
+    private void ShowMessage() => message = "تعامل صفحه فعال است.";
+}

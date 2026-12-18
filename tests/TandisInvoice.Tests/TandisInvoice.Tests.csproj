@@ -1,0 +1,74 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="coverlet.collector" Version="6.0.4" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
+    <PackageReference Include="Microsoft.Data.SqlClient" Version="7.1.2" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.4" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+    <Using Include="System.IO" />
+    <Compile Include="..\..\tools\TandisInvoice.SandboxDraftCheck\ManagedBackupWorker.cs" Link="Operator\ManagedBackupWorker.cs" />
+    <Compile Include="..\..\tools\TandisInvoice.SandboxDraftCheck\WorkerHeartbeat.cs" Link="Operator\WorkerHeartbeat.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <Compile Include="..\..\src\TandisInvoice.Api\InstallationDataProtection.cs" Link="Api\InstallationDataProtection.cs" />
+    <Compile Include="..\..\src\TandisInvoice.Api\RecoveryApi.cs" Link="Api\RecoveryApi.cs" />
+    <Compile Include="..\..\src\TandisInvoice.Api\ReconstructionApi.cs" Link="Api\ReconstructionApi.cs" />
+    <Compile Include="..\..\src\TandisInvoice.Api\DemoInvoiceCalculation.cs" Link="Api\DemoInvoiceCalculation.cs" />
+    <Compile Include="..\..\src\TandisInvoice.Api\DemoInvoiceDate.cs" Link="Api\DemoInvoiceDate.cs" />
+    <Compile Include="..\..\src\TandisInvoice.Api\DemoDraftValidation.cs" Link="Api\DemoDraftValidation.cs" />
+    <Compile Include="..\..\src\TandisInvoice.Api\Application\DraftSaveApplication.cs" Link="Api\Application\DraftSaveApplication.cs" />
+    <Compile Include="..\..\src\TandisInvoice.Api\Application\BankSaveApplication.cs" Link="Api\Application\BankSaveApplication.cs" />
+    <Compile Include="..\..\src\TandisInvoice.Api\SandboxBankHost.cs" Link="Api\SandboxBankHost.cs" />
+    <Compile Include="..\..\src\TandisInvoice.Api\SandboxDraftApi.cs" Link="Api\SandboxDraftApi.cs" />
+    <Compile Include="..\..\src\TandisInvoice.Api\SandboxInvoiceListApi.cs" Link="Api\SandboxInvoiceListApi.cs" />
+    <Compile Include="..\..\src\TandisInvoice.Api\SandboxDashboardApi.cs" Link="Api\SandboxDashboardApi.cs" />
+    <Compile Include="..\..\src\TandisInvoice.Api\SandboxInvoiceSubmissionApi.cs" Link="Api\SandboxInvoiceSubmissionApi.cs" />
+    <Compile Include="..\..\src\TandisInvoice.Api\Application\InvoiceSubmissionApplication.cs" Link="Api\Application\InvoiceSubmissionApplication.cs" />
+    <Compile Include="..\..\src\TandisInvoice.Api\SandboxCustomerApi.cs" Link="Api\SandboxCustomerApi.cs" />
+    <Compile Include="..\..\src\TandisInvoice.Api\SandboxProductApi.cs" Link="Api\SandboxProductApi.cs" />
+    <Compile Include="..\..\src\TandisInvoice.Api\SandboxCompanySettingsApi.cs" Link="Api\SandboxCompanySettingsApi.cs" />
+    <Compile Include="..\..\src\TandisInvoice.Api\SandboxInvoiceEditorApi.cs" Link="Api\SandboxInvoiceEditorApi.cs" />
+    <Compile Include="..\..\src\TandisInvoice.Api\SandboxInvoiceLifecycleApi.cs" Link="Api\SandboxInvoiceLifecycleApi.cs" />
+    <Compile Include="..\..\src\TandisInvoice.Api\SandboxNumberingApi.cs" Link="Api\SandboxNumberingApi.cs" />
+    <Compile Include="..\..\src\TandisInvoice.Api\SandboxExcelApi.cs" Link="Api\SandboxExcelApi.cs" />
+    <Compile Include="..\..\src\TandisInvoice.Api\ExcelWorkbookUpload.cs" Link="Api\ExcelWorkbookUpload.cs" />
+    <Compile Include="..\..\src\TandisInvoice.Api\SandboxBackupApi.cs" Link="Api\SandboxBackupApi.cs" />
+    <Compile Include="..\..\src\TandisInvoice.Api\ManualBackupApi.cs" Link="Api\ManualBackupApi.cs" />
+    <Compile Include="..\..\src\TandisInvoice.Api\RestoreFileValidationApi.cs" Link="Api\RestoreFileValidationApi.cs" />
+    <Compile Include="..\..\src\TandisInvoice.Api\RestoreMaintenanceMiddleware.cs" Link="Api\RestoreMaintenanceMiddleware.cs" />
+    <Compile Include="..\..\src\TandisInvoice.Api\UnifiedInvoiceReportApi.cs" Link="Api\UnifiedInvoiceReportApi.cs" />
+    <Compile Include="..\..\src\TandisInvoice.Api\SandboxExcelPersistenceApi.cs" Link="Api\SandboxExcelPersistenceApi.cs" />
+    <Compile Include="..\..\src\TandisInvoice.Api\Application\InvoiceLifecycleApplication.cs" Link="Api\Application\InvoiceLifecycleApplication.cs" />
+    <Compile Include="..\..\src\TandisInvoice.Api\SandboxBankReadApi.cs" Link="Api\SandboxBankReadApi.cs" />
+    <Compile Include="..\..\src\TandisInvoice.Api\SandboxBankWriteApi.cs" Link="Api\SandboxBankWriteApi.cs" />
+    <Compile Include="..\..\src\TandisInvoice.Api\Application\SandboxDraftRepository.cs" Link="Api\Application\SandboxDraftRepository.cs" />
+    <Compile Include="..\..\src\TandisInvoice.Api\Application\SandboxDraftSaveApplication.cs" Link="Api\Application\SandboxDraftSaveApplication.cs" />
+    <Compile Include="..\..\src\TandisInvoice.Api\Application\InvoiceIssueApplication.cs" Link="Api\Application\InvoiceIssueApplication.cs" />
+    <Compile Include="..\..\src\TandisInvoice.Api\Application\SandboxIssueApplication.cs" Link="Api\Application\SandboxIssueApplication.cs" />
+    <Compile Include="..\..\src\TandisInvoice.Api\InvoicePrintProjection.cs" Link="Api\InvoicePrintProjection.cs" />
+    <Compile Include="..\..\src\TandisInvoice.Api\InvoicePrintExcelApi.cs" Link="Api\InvoicePrintExcelApi.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\TandisInvoice.App\TandisInvoice.App.csproj" />
+    <ProjectReference Include="..\..\src\TandisInvoice.Core\TandisInvoice.Core.csproj" />
+    <ProjectReference Include="..\..\src\TandisInvoice.Infrastructure\TandisInvoice.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\tools\TandisInvoice.ExcelPrototype\TandisInvoice.ExcelPrototype.csproj" />
+  </ItemGroup>
+
+</Project>

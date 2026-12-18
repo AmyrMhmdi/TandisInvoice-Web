@@ -1,0 +1,55 @@
+TandisInvoice V1.1.3 (1.1.3) - Windows installation
+
+This installer contains the application, its private .NET 10 Windows Desktop runtime
+and the Windows x64 SQLite native dependency. It does not install a system-wide
+runtime, a database, demo data or fonts. A 64-bit Windows 10/11 system is required.
+Microsoft Print to PDF must be available for PDF export.
+
+PRINT FONT: Install a legally licensed B Nazanin font for the designated Windows
+user before using approved invoice printing/PDF/Excel layouts. This installer does
+not include, download, install or license B Nazanin. Obtain it from an authorized
+source. Missing B Nazanin invokes the application's existing fallback typography;
+that fallback does not guarantee the approved appearance. Restart the app after
+font installation. Fonts installed only for an administrator may be unavailable to
+the office user. Vazirmatn UI font notices remain with the application.
+
+DATA: The designated ordinary Windows account owns the live data at:
+%LOCALAPPDATA%\TandisInvoice\Production\Data\company.db
+Settings, history and backup preferences remain in that database. The default
+backup folder is under the same Production root; configure verified backups on
+an independent disk as part of deployment. Never put a live database on a share.
+Use one designated host/account, not independent issuing databases on multiple PCs.
+
+Installation, reinstall, update and uninstall NEVER initialize, migrate, move,
+reset or delete databases, settings, backups or AppData. Do not place user files
+under Program Files. Save and close the application before install or uninstall.
+There is one Start Menu shortcut and no desktop shortcut or automatic app launch.
+
+EXISTING V1 USERS: Save/close all app instances, keep a verified full backup, and
+install V1.1.3 over V1/V1.1 without uninstalling or removing any data folders. Setup only
+updates Program Files; it NEVER runs a database migration. Reopen as the designated
+ordinary Windows account using the Start Menu shortcut. Existing valid production
+opens normally. If multiple bank accounts/manual taxpayer status need activation,
+normal launch offers an optional Persian GUI confirmation. No command line is needed.
+Declining opens the existing app unchanged; activation is offered again next launch.
+The app requires a fresh verified full online backup
+before its transactional, retryable extension upgrade. If anything fails, preserve
+all files and contact support; never reset, delete or copy a TEST database.
+
+FIRST RUN: For a genuinely new company installation only, open the Start Menu
+shortcut as the designated ordinary user (NOT as a different administrator account).
+Normal launch offers two explicit Persian GUI confirmations before creating the
+empty production database. No CMD or PowerShell is required. Cancelling creates no
+production database. Existing/legacy/TEST/ambiguous data is not adopted.
+If any company data already exists, stop and contact support for controlled recovery.
+Never delete files to bypass the safeguards. Normal launch never silently sets up data.
+
+FUTURE UPGRADES: The installer identity is permanent. Database schema 7 remains
+unchanged in V1.1.3. No V2 migrations, proforma feature or automatic downgrade is included.
+Future schema changes require an explicitly authorized, verified-backup upgrade.
+Reconcile invoices issued after a backup before any recovery activation.
+
+This build is unsigned: Windows may show an unknown-publisher/SmartScreen warning.
+Distribute only the verified installer. Production signing and testing on a clean
+Windows VM are required before office rollout. Private .NET security updates require
+a newly built and tested installer; system-wide .NET updates do not replace this copy.
